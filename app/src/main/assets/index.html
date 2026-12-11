@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>تایمر مطالعه</title>
+<style>
+:root{--bg:#f3f4f8;--card:#fff;--tx:#1d2433;--mut:#6b7385;--bd:#c5cad8;--ibbg:#dfe3ee;--ibbd:#3b4a6b;--tgoff:#8d96a8;--pri:#3b4a6b;--onp:#fff;--chip:#eef0f5;--ok:#4e8f78;--hd:#3b4a6b;--fast:#4f9d9d;--slow:#c0675c;--sheet:#fff}
+:root[data-theme=dark]{--bg:#12151c;--card:#1c212c;--tx:#e8eaf0;--mut:#98a0b3;--bd:#3a4357;--ibbg:#323b52;--ibbd:#8fa0cf;--tgoff:#5a6479;--pri:#4c5f8f;--onp:#fff;--chip:#262c3a;--ok:#5aa38b;--hd:#2b3550;--fast:#5db3b3;--slow:#d98378;--sheet:#1f2532}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--tx)}
+#hd{position:fixed;top:0;left:0;right:0;height:52px;background:var(--hd);color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:600;font-size:16px;z-index:5}
+#main{position:fixed;top:52px;bottom:58px;left:0;right:0;display:flex;flex-direction:column;overflow:hidden}
+.scr{flex:1;overflow-y:auto;padding:12px 14px 20px}
+#tabs{position:fixed;bottom:0;left:0;right:0;height:58px;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:5}
+#tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tabs button.on{color:var(--pri);font-weight:700}
+#tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] #tabs button.on{color:#aab9e6}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:12.5px}
+.btn{border:0;background:var(--pri);color:var(--onp);border-radius:12px;padding:11px 14px;font-weight:600;width:100%}
+.btn.sec{background:var(--ibbg);color:var(--tx);border:1.5px solid var(--ibbd)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.dng{background:transparent;color:var(--slow);border:1px solid var(--slow)}
+.btn.sm{width:auto;padding:7px 12px;font-size:13px}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chip{flex:1;background:var(--chip);border-radius:10px;padding:6px 4px;text-align:center}
+.chip small{display:block;font-size:11.5px;color:var(--mut)}
+.chip b{font-size:14px;font-weight:600}
+.ib{border:1.5px solid var(--ibbd);background:var(--ibbg);color:var(--tx);width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;padding:0;flex:none}.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ib.pr{background:var(--pri);color:#fff;border-color:var(--pri)}
+.days{display:flex;gap:4px;margin-bottom:10px}
+.days button{flex:1;border:1px solid var(--bd);background:var(--ibbg);border-radius:9px;padding:8px 0;font-size:13px}
+.days button.on{background:var(--pri);color:#fff}
+.days button.td{outline:2px solid var(--pri);outline-offset:-2px}
+.add{width:100%;border:1.5px dashed var(--bd);background:none;border-radius:12px;padding:11px;color:var(--mut)}
+.seg{display:flex;gap:6px;padding:10px 14px 0}
+.seg button{flex:1;border:1px solid var(--bd);background:var(--ibbg);border-radius:10px;padding:8px 0;font-size:13.5px}
+.seg button.on{background:var(--pri);color:#fff}
+.num{direction:ltr;text-align:center;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 6px;width:100%;font-weight:600;font-size:16px;min-width:0}
+.stp{display:flex;gap:6px;align-items:center}
+.stp button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--ibbd);background:var(--ibbg);font-size:20px;padding:0;flex:none}
+.txt{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:9px 10px;width:100%}
+label.l{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end}
+.sheet{background:var(--sheet);width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:6px 16px 16px;transition:transform .2s}
+.grab{padding:8px 0 10px;touch-action:none}.grab i{display:block;width:40px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto}
+.sw{display:flex;flex-direction:column;flex:1;min-height:0;padding:10px 14px 10px}
+.swd{font-size:48px;font-weight:700;text-align:center;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;margin:2px 0 6px;flex:1;text-align:center}
+.swtop{display:flex;align-items:center;gap:10px}
+.laps{flex:1;overflow-y:auto;margin-top:10px;min-height:60px}
+.lap{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+.lap span{direction:ltr;unicode-bidi:isolate}
+.fastl{color:var(--fast);font-weight:700}.slowl{color:var(--slow);font-weight:700}
+.tag{font-size:11px;background:var(--chip);color:var(--mut);border-radius:6px;padding:2px 6px}
+.tag.tmp{background:var(--bg);border:1px solid var(--slow);color:var(--slow)}
+.hnt{border:1.5px solid var(--mut);background:none;color:var(--mut);width:22px;height:22px;border-radius:50%;font-size:13px;font-weight:800;padding:0;line-height:1;flex:none}
+.hint{display:none;font-size:12.5px;color:var(--mut);background:var(--chip);border-radius:10px;padding:9px;margin-top:8px;line-height:1.9}
+.hint.on{display:block}
+.tgl{width:46px;height:26px;border-radius:13px;background:var(--tgoff);border:0;position:relative;padding:0;flex:none}
+.tgl::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.tgl.on{background:var(--pri)}.tgl.on::after{right:23px}
+#toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:60;display:none;max-width:85%;text-align:center}
+#run{position:fixed;inset:0;background:var(--hd);color:#fff;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#run .rt{font-size:22px;font-weight:700}
+#run .rl{font-size:15px;opacity:.85;margin-top:6px}
+#run .rd{font-size:72px;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;margin:24px 0 14px}
+#run .bar{width:100%;max-width:340px;height:7px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
+#run .bar i{display:block;height:100%;background:#fff;width:0}
+#run .rb{display:flex;gap:12px;margin-top:34px;width:100%;max-width:340px}
+#run .rb button{flex:1;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:13px;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;line-height:2}
+.bigc{font-size:20px;font-weight:700}
+.sw-sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sw-sw button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw-sw button.on{border-color:var(--tx)}
+.clkbox{border:1.5px solid var(--bd);border-radius:12px;background:var(--card);padding:8px 10px;display:inline-block}
+.clk{direction:ltr;display:flex;align-items:center;gap:6px}
+.clk .col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.clk .col button{width:64px;height:30px;border-radius:8px;border:1.5px solid var(--ibbd);background:var(--ibbg);color:var(--tx);font-size:14px;padding:0}
+.clk input{width:64px;border:0;background:none;text-align:center;font-size:26px;font-weight:700;direction:ltr;padding:2px 0;color:var(--tx)}
+.clk .sep{font-size:26px;font-weight:700}
+#blk{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;flex-direction:column}
+#blk .bh{height:52px;background:var(--hd);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:600;font-size:16px;flex:none}
+#blk .bh button{border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:10px;font-size:20px;padding:0}
+.app{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bd)}
+.app img{width:36px;height:36px;border-radius:8px;flex:none}
+.app span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app input{width:22px;height:22px;accent-color:var(--pri)}
+.st{font-size:12px;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.st.y{background:var(--ok);color:#fff}.st.n{background:var(--slow);color:#fff}
+#run{background:#1c2b46;overflow:hidden}
+#run.ph-a{background:#16302f}#run.ph-r{background:#12293d}#run.ph-l{background:#26304a}#run.ph-p{background:#1f2937}
+#run>*{position:relative;z-index:1}
+#run>.cdfill{position:absolute;left:0;right:0;bottom:0;height:0;z-index:0;transition:height .25s linear}
+#run.ph-a>.cdfill{background:#2f7d68}#run.ph-r>.cdfill{background:#2f6f98}#run.ph-l>.cdfill{background:#4b5a7a}#run.ph-p>.cdfill{background:#475569}
+#run .rtop{font-size:14px;opacity:.85;min-height:20px}
+#run .rnm{font-size:34px;font-weight:800;line-height:1.4;margin:4px 0}
+#run .rd{font-size:84px;margin:14px 0 6px}
+.cdp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr;margin:12px 0;max-width:340px}
+.cdp i{width:20px;height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
+.cdp i.d{background:#fff}.cdp i.c{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5);transform:scaleY(1.6)}.cdp i.r{height:4px}
+.cdc{display:flex;gap:8px;justify-content:center;direction:ltr;margin-top:22px}
+#run .cdc button{flex:none;width:64px;height:54px;border-radius:14px;border:0;background:rgba(255,255,255,.22);color:#fff;padding:0;display:flex;align-items:center;justify-content:center}
+#run .cdc svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rlock{margin-top:26px;background:rgba(0,0,0,.28);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.9}
+.sg{display:flex;align-items:center;gap:6px;border-radius:10px;padding:6px;margin-top:6px}
+.sg.a{background:var(--ok)}.sg.r{background:#3b7fa8}
+.sgt{color:#fff;font-size:12px;font-weight:600;width:46px;flex:none}
+.sgn{flex:1;min-width:0;border:0;border-radius:8px;padding:7px;background:rgba(255,255,255,.93);color:#1d2433}
+.ms{display:flex;align-items:center;gap:2px;direction:ltr;color:#fff}
+.ms .num{width:44px;padding:6px 2px;font-size:14px}
+.stepper-hint{font-size:12px}
+#run .rex{display:none;margin-top:8px;font-size:14px;background:rgba(255,255,255,.16);border-radius:10px;padding:5px 14px}
+</style>
+</head>
+<body>
+<div id="hd"></div>
+<div id="main"></div>
+<div id="tabs"></div>
+<div id="run"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== ابزارها ===== */
+const $=id=>document.getElementById(id);
+const FAD='۰۱۲۳۴۵۶۷۸۹';
+const fa=n=>String(n).replace(/\d/g,d=>FAD[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function clean(s){return String(s).replace(/[۰-۹]/g,c=>FAD.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,،]/g,'.').replace(/[^0-9.]/g,'')}
+const B=()=>window.AndroidBridge||null;
+const native=()=>!!(B()&&B().tmSet!==undefined);
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let _uid=Date.now()%1000000;const uid=()=>++_uid;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.display='none',2200)}
+
+const WD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const WS=['ش','ی','د','س','چ','پ','ج'];
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function jal(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];const gy2=gm>2?gy+1:gy;
+ let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g[gm-1];
+ let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;
+ if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365}
+ const jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+ const jd=1+(days<186?days%31:(days-186)%30);return[jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;let days=-355668+(365*jy)+(Math.floor(jy/33)*8)+Math.floor(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);
+ let gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}
+ gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}
+ let gd=days+1;const sal=[0,31,((gy%4===0&&gy%100!==0)||(gy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];let gm;for(gm=0;gm<13;gm++){const v=sal[gm];if(gd<=v)break;gd-=v}
+ return[gy,gm,gd]}
+const wdIdx=d=>(d.getDay()+1)%7;
+const jOf=d=>jal(d.getFullYear(),d.getMonth()+1,d.getDate());
+const dkey=d=>{const j=jOf(d);return j[0]+'-'+String(j[1]).padStart(2,'0')+'-'+String(j[2]).padStart(2,'0')};
+const dlabel=d=>{const j=jOf(d);return WD[wdIdx(d)]+' '+fa(j[2])+' '+MN[j[1]-1]};
+const pad2=n=>String(n).padStart(2,'0');
+const hm=s=>fa(s);
+function fdur(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);if(h&&m)return fa(h)+' ساعت و '+fa(m)+' دقیقه';if(h)return fa(h)+' ساعت';return fa(m)+' دقیقه'}
+function mmss(sec,en){const F=en?String:fa;sec=Math.max(0,Math.ceil(sec));const m=Math.floor(sec/60),s=sec%60;return F(pad2(m))+':'+F(pad2(s))}
+
+/* ===== داده ===== */
+const DEF={week:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},history:[],skSaved:[],cdp:[],cdh:[],snd:{},theme:'auto',vib:true,mute:false,lead:5,rem:{on:false,min:5},blk:{on:true,mode:'study',list:[]},parent:{lock:true,minLeft:0,lockWeek:false},pinAsked:false,lockOn:false,goal:0,exams:[],quick:{min:25,brk:5,rounds:1},dnd:false};
+let S=Object.assign({},DEF,load('st_v1',{}));
+for(const k in DEF)if(S[k]===undefined)S[k]=DEF[k];
+for(let i=0;i<7;i++)if(!S.week[i])S.week[i]=[];
+S.cdp=S.cdp.map(normPlan);
+S.blk=Object.assign({on:true,mode:'study',list:[],allow:[],type:'block'},S.blk);
+const bl=()=>S.blk.type==='allow'?S.blk.allow:S.blk.list;
+function ev(k,a){try{B()&&B().logEvent&&B().logEvent(k,a||'')}catch(e){}}
+function save(){store('st_v1',S);schedRem();blkSync()}
+const COLORS=['#5b8def','#d4803c','#9b6bd1','#d1566b','#4f9d9d','#c9a227'];
+
+/* ===== ورودی عددی ===== */
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('num'))return;
+ const old=t.value,pos=t.selectionStart==null?old.length:t.selectionStart;const nv=clean(old);
+ if(nv!==old){const pre=clean(old.slice(0,pos)).length;t.value=nv;try{t.setSelectionRange(pre,pre)}catch(x){}}});
+function numF(id,v,min,max,step){return '<input class="num" id="'+id+'" type="text" inputmode="decimal" value="'+v+'" data-min="'+min+'" data-max="'+max+'" data-step="'+step+'">'}
+function stepper(id,v,min,max,step){return '<div class="stp"><button type="button" onclick="stp(\''+id+'\',1)">+</button>'+numF(id,v,min,max,step)+'<button type="button" onclick="stp(\''+id+'\',-1)">−</button></div>'}
+function stp(id,d){const e=$(id);if(!e)return;let v=parseFloat(clean(e.value));if(isNaN(v))v=0;const s=+e.dataset.step||1;
+ v=Math.round((v+d*s)*100)/100;v=Math.max(+e.dataset.min,Math.min(+e.dataset.max,v));e.value=(e.closest&&e.closest('.clk'))?pad2(v):v;if(document.activeElement)document.activeElement.blur();e.dispatchEvent(new Event('change',{bubbles:true}))}
+function rd(id,def,min,max){const e=$(id);let v=e?parseFloat(clean(e.value)):NaN;if(isNaN(v))v=def;return Math.max(min,Math.min(max,v))}
+function hint(t){return '<button type="button" class="hnt" onclick="this.parentNode.nextElementSibling.classList.toggle(\'on\')">!</button>'}
+
+/* ===== پنجرهٔ پایین‌صفحه ===== */
+let SHEET=null;
+function openSheet(html,onOk,okLabel){closeSheet();
+ const bg=document.createElement('div');bg.className='sheetbg';
+ bg.innerHTML='<div class="sheet"><div class="grab"><i></i></div><div id="shc">'+html+'</div>'+(onOk?'<button class="btn ok" id="shok" style="margin-top:16px">'+(okLabel||'✓ تمام')+'</button>':'')+'</div>';
+ document.body.appendChild(bg);SHEET=bg;
+ const sh=bg.firstChild,g=sh.querySelector('.grab');let y0=0,dy=0;
+ g.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
+ g.addEventListener('touchmove',e=>{dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform='translateY('+dy+'px)'},{passive:true});
+ g.addEventListener('touchend',()=>{sh.style.transition='';if(dy>90)closeSheet();else sh.style.transform=''});
+ bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});
+ if(onOk)$('shok').onclick=()=>{if(onOk()!==false)closeSheet()};
+}
+function closeSheet(){if(SHEET){SHEET.remove();SHEET=null}}
+
+/* ===== تم ===== */
+function applyTheme(){let t=S.theme;if(t==='auto')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+ document.documentElement.dataset.theme=t;const c=t==='dark'?'#2b3550':'#3b4a6b';try{B()&&B().setBar&&B().setBar(c,false)}catch(e){}}
+
+/* ===== تب‌ها ===== */
+const IC={save:'<svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>',reset:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',prev:'<svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'},ICO={today:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',week:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',timer:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',stat:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'};
+const TABS=[['today','امروز'],['week','هفته'],['timer','تایمر'],['stat','آمار'],['set','تنظیمات']];
+let TAB='today',SUB='sw',WDAY=wdIdx(new Date());
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>'<button class="'+(TAB===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ICO[t[0]]+t[1]+'</button>').join('')}
+function go(t){TAB=t;closeSheet();render()}
+function render(){renderTabs();const m=$('main'),h=$('hd');
+ if(TAB==='today'){h.textContent='امروز · '+dlabel(new Date());m.innerHTML=vToday()}
+ else if(TAB==='week'){h.textContent='برنامهٔ هفته';m.innerHTML=vWeek()}
+ else if(TAB==='timer'){h.textContent='تایمر';m.innerHTML=vTimer()}
+ else if(TAB==='stat'){h.textContent='آمار مطالعه';m.innerHTML=vStat()}
+ else{h.textContent='تنظیمات';m.innerHTML=vSet();refreshPerm()}
+ updSW()}
+
+/* ===== درس‌ها ===== */
+const toMin=s=>{const p=String(s).split(':');return (+p[0])*60+(+p[1]||0)};
+const totalMin=l=>l.rounds*l.min+(l.rounds-1)*l.brk;
+const sorted=a=>a.slice().sort((x,y)=>toMin(x.start)-toMin(y.start));
+function chips(l){return '<div class="chips"><div class="chip"><small>مطالعه</small><b>'+fa(l.min)+' دقیقه</b></div><div class="chip"><small>استراحت</small><b>'+fa(l.brk)+' دقیقه</b></div><div class="chip"><small>تکرار</small><b>'+fa(l.rounds)+' بار</b></div></div>'}
+function studiedToday(){const k=dkey(new Date());return S.history.filter(h=>h.date===k).reduce((a,h)=>a+h.sec,0)}
+function findLesson(id){for(let i=0;i<7;i++){const l=S.week[i].find(x=>x.id===id);if(l)return l}return null}
+
+function lockCard(){const on=!!S.lockOn,busy=!!(RUN&&RUN.lock),n=bl().length;
+ return '<div class="card"><div class="row">'+IC.lock.replace('<svg','<svg style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2"')+'<b>قفل شخصی</b>'+hint()+'<span class="sp"></span><button class="tgl'+(on?' on':'')+'" aria-label="قفل شخصی" onclick="togLock()"></button></div>'+
+ '<div class="hint">وقتی روشن است، با شروع هر جلسهٔ مطالعه برنامه‌های مسدود در زمان مطالعه قفل می‌شوند و در استراحت باز می‌شوند؛ تا پایان همهٔ دورها. در این حالت جلسه را هیچ‌کس، حتی با پین والدین، نمی‌تواند زودتر تمام کند. حذف برنامه یا خاموش‌کردن گوشی هنوز ممکن است. تلفن، پیامک و تنظیمات هرگز مسدود نمی‌شوند.</div>'+
+ '<div class="mut" style="margin-top:6px">'+(on?'روشن · '+(S.blk.type==='allow'?'همه به‌جز '+fa(n)+' برنامهٔ مجاز':fa(n)+' برنامه'):'خاموش')+(busy?' · در جلسه قابل تغییر نیست':'')+'</div></div>'}
+function accOk(){if(!B()||!B().permState)return true;return !!permStateNow().acc}
+function togLock(){if(RUN&&RUN.lock){toast('در حین جلسهٔ قفل‌شده نمی‌شود تغییر داد');return}
+ if(!S.lockOn&&S.blk.type!=='allow'&&!S.blk.list.length){toast('اول از تنظیمات، برنامه‌های مسدود را انتخاب کنید');return}
+ if(!S.lockOn&&!accOk()){toast('برای قفل، یک مجوز لازم است');permOpen();return}
+ S.lockOn=!S.lockOn;save();render()}
+function permWarn(){if(!B()||!B().permState||!S.blk.on||!(S.blk.type==='allow'||S.blk.list.length))return '';
+ try{return JSON.parse(B().permState()).acc?'':'مسدودسازی کار نمی‌کند: دسترسی‌پذیری خاموش است'}catch(e){return ''}}
+function dayTotals(){const m={};S.history.forEach(h=>{m[h.date]=(m[h.date]||0)+h.sec});return m}
+function streak(){const m=dayTotals(),need=S.goal>0?S.goal*60:60;let n=0;const d=new Date();if((m[dkey(d)]||0)<need)d.setDate(d.getDate()-1);
+ while((m[dkey(d)]||0)>=need){n++;d.setDate(d.getDate()-1);if(n>3650)break}return n}
+function goalCard(){const st=studiedToday(),g=S.goal*60,sk=streak();
+ let h='<div class="card"><div class="row"><span class="mut">مطالعهٔ امروز</span><span class="sp"></span><b>'+(st?fdur(st):fa(0)+' دقیقه')+(g?' از '+fdur(g):'')+'</b></div>';
+ if(g)h+='<div style="height:8px;background:var(--chip);border-radius:4px;margin-top:8px"><div style="height:8px;border-radius:4px;background:var(--pri);width:'+Math.min(100,st/g*100)+'%"></div></div>';
+ if(sk>0)h+='<div class="mut" style="margin-top:8px">'+fa(sk)+' روز پیاپی'+(g?' با رسیدن به هدف':'')+'</div>';
+ return h+'</div>'}
+const nk=x=>String(x||'').replace(/[\s\u200c]/g,'').toLowerCase();
+function daysTo(e){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(e.gy,e.gm-1,e.gd)-t)/864e5)}
+function examFor(sub){const k=nk(sub);if(!k)return null;return S.exams.filter(e=>nk(e.name)===k).map(e=>({e,d:daysTo(e)})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d)[0]||null}
+function examTxt(x){return x.d===0?'امروز امتحان '+x.e.name+' است':fa(x.d)+' روز تا امتحان '+x.e.name}
+function examDate(e){return WD[wdIdx(new Date(e.gy,e.gm-1,e.gd))]+' '+fa(e.jd)+' '+MN[e.jm-1]+' '+fa(e.jy)}
+function examCard(){const L=S.exams.map(e=>({e,d:daysTo(e)})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d).slice(0,2);
+ return '<div class="card">'+L.map(x=>'<div class="row" style="padding:3px 0"><b>'+(x.d===0?'امروز':fa(x.d)+' روز')+'</b><span>'+(x.d===0?'':'تا امتحان ')+esc(x.e.name)+'</span></div>').join('')+'<button class="btn sec sm" style="margin-top:'+(L.length?8:0)+'px" onclick="examsOpen()">برنامه امتحان</button></div>'}
+function examsOpen(){BPAGE='exams';const e=blkPage();e.style.display='flex';examsDraw()}
+function examsDraw(){const e=$('blk');if(!e||BPAGE!=='exams')return;
+ const all=S.exams.map(x=>({e:x,d:daysTo(x)})).sort((a,b)=>a.d-b.d),up=all.filter(x=>x.d>=0),past=all.filter(x=>x.d<0);
+ const row=x=>'<div class="card"><div class="row"><b>'+esc(x.e.name)+'</b><span class="sp"></span><button class="ib" aria-label="ویرایش" onclick="examSheet('+x.e.id+')">'+IC.edit+'</button></div><div class="mut" style="margin-top:4px">'+examDate(x.e)+'</div><div style="margin-top:4px;font-weight:700;color:'+(x.d<0?'var(--mut)':'var(--pri)')+'">'+(x.d<0?'گذشته':x.d===0?'امروز':fa(x.d)+' روز مانده')+'</div></div>';
+ e.innerHTML=bhead('برنامه امتحان')+'<div class="scr"><button class="btn" onclick="examSheet(0)">+ افزودن امتحان</button><div style="height:10px"></div>'+
+  (up.length?up.map(row).join(''):'<div class="empty">امتحانی ثبت نشده. نام درس را همان‌طور که در برنامهٔ هفته نوشته‌اید وارد کنید تا هنگام مطالعهٔ آن درس، فاصله تا امتحانش نشان داده شود.</div>')+
+  (past.length?'<div class="mut" style="margin:10px 2px 6px">گذشته</div>'+past.map(row).join(''):'')+'</div>'}
+function exPrev(){const p=$('ex_p');if(!p)return;const jy=Math.round(rd('ex_y',1405,1400,1500)),jm=Math.round(rd('ex_m',1,1,12)),jd=Math.round(rd('ex_d',1,1,jm<=6?31:30));const g=j2g(jy,jm,jd);
+ const e={jy,jm,jd,gy:g[0],gm:g[1],gd:g[2]},d=daysTo(e);p.textContent=examDate(e)+' · '+(d<0?'گذشته':d===0?'امروز':fa(d)+' روز مانده')}
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('ex_')&&e.target.id!=='ex_n')exPrev()});
+document.addEventListener('change',e=>{if(e.target.id&&e.target.id.startsWith('ex_')&&e.target.id!=='ex_n')exPrev()});
+function examSheet(id){const ex=id?S.exams.find(x=>x.id===id):null,j=jOf(new Date());
+ const subs=[...new Set([].concat(...Object.values(S.week)).map(l=>l.subject))];
+ openSheet('<label class="l" style="margin-top:0">نام درس</label><input class="txt" id="ex_n" value="'+esc(ex?ex.name:'')+'" placeholder="مثلاً ریاضی">'+
+  (subs.length?'<div class="row" style="flex-wrap:wrap;margin-top:6px">'+subs.map(x=>'<button type="button" class="btn sec sm" onclick="$(\'ex_n\').value=this.textContent">'+esc(x)+'</button>').join('')+'</div>':'')+
+  '<label class="l">سال</label>'+stepper('ex_y',ex?ex.jy:j[0],1400,1500,1)+'<label class="l">ماه</label>'+stepper('ex_m',ex?ex.jm:j[1],1,12,1)+'<label class="l">روز</label>'+stepper('ex_d',ex?ex.jd:j[2],1,31,1)+
+  '<div class="mut" id="ex_p" style="margin-top:10px;font-weight:700"></div>'+
+  (ex?'<button class="btn dng" style="margin-top:14px" onclick="delExam('+id+')">حذف امتحان</button>':''),()=>{
+  const jy=Math.round(rd('ex_y',j[0],1400,1500)),jm=Math.round(rd('ex_m',1,1,12)),jd=Math.round(rd('ex_d',1,1,jm<=6?31:30));const g=j2g(jy,jm,jd);
+  const o={id:ex?ex.id:uid(),name:$('ex_n').value.trim()||'امتحان',jy,jm,jd,gy:g[0],gm:g[1],gd:g[2]};if(ex)S.exams[S.exams.indexOf(ex)]=o;else S.exams.push(o);save();render();examsDraw()});
+ exPrev()}
+function delExam(id){if(!confirm('امتحان حذف شود؟'))return;S.exams=S.exams.filter(x=>x.id!==id);save();closeSheet();render();examsDraw()}
+function vToday(){
+ const now=new Date(),nm=now.getHours()*60+now.getMinutes(),L=sorted(S.week[wdIdx(now)]);
+ let cur=null,nxt=null;for(const l of L){const s=toMin(l.start);if(nm>=s&&nm<s+totalMin(l)){cur=l;break}if(s>nm){nxt=l;break}}
+ let h='<div class="scr">';
+ const pw=permWarn();if(pw)h+='<div class="card" style="border-color:var(--slow)"><div style="color:var(--slow);font-weight:600">⚠ '+pw+'</div><button class="btn sm" style="margin-top:8px" onclick="permOpen()">فعال‌سازی</button></div>';
+ h+=lockCard();
+ const f=cur||nxt;
+ if(f){const s=toMin(f.start);
+  h+='<div class="card"><div class="mut">'+(cur?'الان زمان این درس است':'درس بعدی')+'</div><div class="bigc" style="margin:2px 0">'+esc(f.subject)+' · '+fa(f.start)+'</div><div class="mut">'+(cur?'می‌توانید همین حالا شروع کنید':'شروع تا '+fdur((s-nm)*60)+' دیگر')+'</div>'+(examFor(f.subject)?'<div style="margin-top:6px;font-weight:700;color:var(--pri)">'+esc(examTxt(examFor(f.subject)))+'</div>':'')+chips(f)+'<button class="btn" style="margin-top:10px" onclick="startLesson('+f.id+')">▶ شروع مطالعه</button></div>'}
+ else h+='<div class="card empty">'+(L.length?'درسی برای ادامهٔ امروز نمانده است.':'برای امروز درسی برنامه‌ریزی نشده. از تب «هفته» درس اضافه کنید.')+'</div>';
+ h+=goalCard()+examCard();
+ if(L.length){h+='<div class="mut" style="margin:4px 2px 8px">برنامهٔ امروز</div>';
+  for(const l of L)h+='<div class="card"><div class="row"><span class="dot" style="background:'+l.color+'"></span><b>'+esc(l.subject)+'</b><span class="sp"></span><span class="mut">شروع '+fa(l.start)+'</span><button class="ib" aria-label="شروع" onclick="startLesson('+l.id+')">'+IC.play+'</button></div>'+chips(l)+(examFor(l.subject)?'<div class="mut" style="margin-top:6px">'+esc(examTxt(examFor(l.subject)))+'</div>':'')+'</div>'}
+ h+='<button class="add" onclick="freeSheet()">+ مطالعهٔ آزاد</button></div>';return h}
+
+function vWeek(){
+ const td=wdIdx(new Date());let h='<div class="scr"><div class="days">'+WS.map((d,i)=>'<button class="'+(i===WDAY?'on':'')+(i===td?' td':'')+'" onclick="WDAY='+i+';render()">'+d+'</button>').join('')+'</div>';
+ h+='<div class="mut" style="margin-bottom:8px">'+WD[WDAY]+'</div>';
+ const L=sorted(S.week[WDAY]);
+ if(!L.length)h+='<div class="empty">برای این روز درسی نیست.</div>';
+ for(const l of L)h+='<div class="card"><div class="row"><span class="dot" style="background:'+l.color+'"></span><b>'+esc(l.subject)+'</b><span class="sp"></span><span class="mut">شروع '+fa(l.start)+'</span><button class="ib" aria-label="ویرایش" onclick="lessonSheet('+WDAY+','+l.id+')">'+IC.edit+'</button></div>'+chips(l)+'</div>';
+ h+='<button class="add" onclick="lessonSheet('+WDAY+',0)">+ افزودن درس</button></div>';return h}
+
+function lessonSheet(day,id){
+ const ex=id?S.week[day].find(x=>x.id===id):null;
+ const l=ex||{subject:'',color:COLORS[0],start:'16:00',min:50,brk:10,rounds:1};
+ const p=l.start.split(':');let col=l.color;
+ let h='<label class="l" style="margin-top:0">نام درس</label><input class="txt" id="f_sub" value="'+esc(l.subject)+'" placeholder="مثلاً ریاضی">'+
+ '<label class="l">رنگ</label><div class="sw-sw" id="f_col">'+COLORS.map(c=>'<button type="button" style="background:'+c+'" class="'+(c===col?'on':'')+'" data-c="'+c+'"></button>').join('')+'</div>'+
+ '<label class="l">ساعت شروع</label>'+clockField(+p[0],+p[1])+
+ '<label class="l">مدت مطالعه (دقیقه)</label>'+stepper('f_min',l.min,1,300,5)+
+ '<label class="l">مدت استراحت (دقیقه)</label>'+stepper('f_brk',l.brk,0,120,1)+
+ '<label class="l">تعداد تکرار</label>'+stepper('f_rnd',l.rounds,1,20,1)+
+ '<div class="row" style="margin-top:10px"><span class="mut">آماده:</span><button type="button" class="btn sec sm" onclick="$(\'f_min\').value=25;$(\'f_brk\').value=5">۲۵ / ۵</button><button type="button" class="btn sec sm" onclick="$(\'f_min\').value=50;$(\'f_brk\').value=10">۵۰ / ۱۰</button></div>';
+ if(ex)h+='<div class="row" style="margin-top:14px;gap:10px"><button class="btn sec" onclick="copySheet('+day+','+id+')">کپی به روز دیگر</button><button class="btn dng" onclick="delLesson('+day+','+id+')">حذف</button></div>';
+ openSheet(h,()=>{
+  const o={id:ex?ex.id:uid(),subject:($('f_sub').value.trim()||'درس'),color:col,start:pad2(Math.round(rd('f_h',16,0,23)))+':'+pad2(Math.round(rd('f_m',0,0,59))),min:Math.round(rd('f_min',50,1,300)),brk:Math.round(rd('f_brk',10,0,120)),rounds:Math.round(rd('f_rnd',1,1,20))};
+  if(ex)S.week[day][S.week[day].indexOf(ex)]=o;else S.week[day].push(o);save();render()});
+ $('f_col').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c)return;col=c;[...$('f_col').children].forEach(b=>b.classList.toggle('on',b.dataset.c===c))});
+}
+function clockField(h,m){const col=(id,v,mx,st)=>'<div class="col"><button type="button" onclick="stp(\''+id+'\',1)">▲</button><input class="num" id="'+id+'" type="text" inputmode="decimal" value="'+pad2(v)+'" data-min="0" data-max="'+mx+'" data-step="'+st+'" onblur="this.value=pad2(Math.round(rd(this.id,0,0,'+mx+')))"><button type="button" onclick="stp(\''+id+'\',-1)">▼</button></div>';
+ return '<div style="text-align:center"><div class="clkbox"><div class="clk">'+col('f_h',h,23,1)+'<span class="sep">:</span>'+col('f_m',m,59,5)+'</div></div></div>'}
+function delLesson(day,id){if(S.parent.lockWeek&&pinHas()){askPin('پین والدین برای حذف درس',()=>delLesson2(day,id));return}delLesson2(day,id)}
+function delLesson2(day,id){if(!confirm('این درس حذف شود؟'))return;S.week[day]=S.week[day].filter(x=>x.id!==id);save();closeSheet();render()}
+function copySheet(day,id){const l=S.week[day].find(x=>x.id===id);if(!l)return;
+ openSheet('<div style="margin-bottom:6px">کپی «'+esc(l.subject)+'» به:</div>'+WD.map((d,i)=>i===day?'':'<label class="row" style="padding:9px 0"><input type="checkbox" class="cpd" value="'+i+'"> '+d+'</label>').join(''),()=>{
+  const ds=[...document.querySelectorAll('.cpd:checked')].map(x=>+x.value);if(!ds.length){toast('یک روز انتخاب کنید');return false}
+  ds.forEach(d=>S.week[d].push(Object.assign({},l,{id:uid()})));save();toast('کپی شد');render()})}
+
+/* ===== مطالعهٔ آزاد ===== */
+function freeSheet(){const q=S.quick;
+ openSheet('<label class="l" style="margin-top:0">نام (اختیاری)</label><input class="txt" id="g_n" placeholder="مطالعهٔ آزاد">'+
+ '<label class="l">مدت مطالعه (دقیقه)</label>'+stepper('g_min',q.min,1,300,5)+'<label class="l">مدت استراحت (دقیقه)</label>'+stepper('g_brk',q.brk,0,120,1)+'<label class="l">تعداد تکرار</label>'+stepper('g_rnd',q.rounds,1,20,1),
+ ()=>{const o={min:Math.round(rd('g_min',25,1,300)),brk:Math.round(rd('g_brk',5,0,120)),rounds:Math.round(rd('g_rnd',1,1,20))};S.quick=o;save();
+  startStudy({id:0,subject:$('g_n').value.trim()||'مطالعهٔ آزاد',color:COLORS[4],min:o.min,brk:o.brk,rounds:o.rounds})},'▶ شروع')}
+window.onQuick=function(){if(RUN){showRun();return}closeSheet();const q=S.quick;startStudy({id:0,subject:'مطالعهٔ آزاد',color:COLORS[4],min:q.min,brk:q.brk,rounds:q.rounds})};
+
+/* ===== موتور تایمر (جلسه و برنامهٔ معکوس) ===== */
+let RUN=null,RIV=null,_ac=null;
+const LOCKMSG='قفل شخصی روشن است؛ تا پایان آخرین دور نمی‌شود متوقف کرد';
+function sndNat(ev){const s=S.snd[ev];if(!s)return null;if(s.t==='none')return{n:1};if(s.t==='file'&&s.f)return{f:s.f};return null}
+function mkP(list,lead){const P=[];let t=Date.now();
+ const add=(k,dur,nm,sub)=>{P.push({k,dur,nm,sub,lbl:nm+(sub?' · '+sub:''),s:t,e:t+dur*1000});t+=dur*1000};
+ if(lead>0)add('lead',lead,'آماده شوید','');
+ list.forEach(x=>add(x.k,x.d,x.nm,x.sub));return P}
+function startRun(o){
+ if(RUN){if(RUN.lock){toast(LOCKMSG);return}if(!confirm('یک تایمر دیگر در حال اجراست. متوقف شود و این یکی شروع شود؟'))return;finishRun(false,true)}
+ if(o.lock&&!confirm('قفل شخصی روشن است. بعد از شروع، تا پایان همهٔ دورها برنامه‌های مسدود در زمان مطالعه باز نمی‌شوند و جلسه را هم نمی‌شود متوقف کرد (پین والدین هم کاری نمی‌کند). شروع شود؟'))return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!_ac)_ac=new AC();if(_ac.resume)_ac.resume()}}catch(x){}
+ RUN={kind:o.kind,title:o.title,planId:o.planId||0,lid:o.lid||0,color:o.color,P:mkP(o.list,o.lead||0),x:0,pa:0,ann:-1,lock:!!o.lock,blk:o.kind==='study'||!!o.lock};
+ persistRun();B()&&B().keepAwake&&B().keepAwake(true);syncRun();if(RUN.blk)blkSession();if(RUN.lock)ev('lock_start',RUN.title);showRun();
+ clearInterval(RIV);RIV=setInterval(tickRun,250);tickRun()}
+function startLesson(id){const l=findLesson(id);if(!l)return;startStudy(l)}
+function startStudy(l){const list=[];
+ for(let r=1;r<=l.rounds;r++){list.push({k:'set',d:l.min*60,nm:l.subject,sub:'مطالعه · دور '+fa(r)+' از '+fa(l.rounds)});if(r<l.rounds&&l.brk>0)list.push({k:'rest',d:l.brk*60,nm:'استراحت',sub:'قبل از دور '+fa(r+1)})}
+ startRun({kind:'study',title:l.subject,lid:l.id,color:l.color,list,lead:0,lock:S.lockOn})}
+function persistRun(){if(RUN)store('st_run',RUN);else try{localStorage.removeItem('st_run')}catch(e){}}
+function syncRun(){if(!native()||!RUN)return;
+ try{if(RUN.pa){B().tmStop();return}
+  const now=Date.now(),C=[];
+  RUN.P.forEach((p,x)=>{if(x<RUN.x)return;
+   if(p.s>now){const c={t:p.s,k:p.k==='set'?'set':'rest',n:p.lbl};const sv=sndNat(p.k==='set'?'set':'rest');if(sv)c.s=sv;C.push(c)}
+   else if(x===RUN.x)C.push({t:now,k:'ph',n:p.lbl});
+   for(let r=3;r>=1;r--){const t=p.e-r*1000;if(t>now&&t>=p.s&&p.dur>r){const c={t,r,k:'tick',n:p.lbl};const sv=sndNat('tick');if(sv)c.s=sv;C.push(c)}}});
+  const d={t:RUN.P[RUN.P.length-1].e,k:'done',n:'پایان یافت'};const sv=sndNat('done');if(sv)d.s=sv;C.push(d);
+  B().tmSet(JSON.stringify({mute:!!S.mute,vib:!!S.vib,title:RUN.title,cues:C}))}catch(e){}}
+function beep(f,d,dl){try{if(!_ac||S.mute)return;const t=_ac.currentTime+(dl||0),o=_ac.createOscillator(),g=_ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(_ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tickRun(){
+ if(!RUN)return;if(RUN.pa){drawRun();return}
+ const now=Date.now();
+ while(RUN&&now>=RUN.P[RUN.x].e){RUN.x++;if(RUN.x>=RUN.P.length){finishRun(true);return}persistRun()}
+ if(RUN.ann!==RUN.x){RUN.ann=RUN.x;if(!native()&&RUN.P[RUN.x].k!=='lead')beep(RUN.P[RUN.x].k==='set'?880:392,.3)}
+ drawRun()}
+function studied(){if(!RUN||RUN.kind!=='study')return 0;let s=0;const now=RUN.pa||Date.now();
+ RUN.P.forEach((p,i)=>{if(p.k!=='set')return;if(i<RUN.x)s+=p.dur;else if(i===RUN.x)s+=Math.max(0,Math.min(p.dur,(now-p.s)/1000))});return s}
+/* پنجره‌های زمانی مسدودسازی: فقط مرحله‌های فعالیت/مطالعه؛ در استراحت باز است */
+function blkSession(){if(!B()||!RUN||!RUN.blk||!B().startStudy)return;
+ try{const now=Date.now();let W=[];
+  if(RUN.pa){const p=RUN.P[RUN.x];if(p&&p.k==='set')W=[{s:now,e:now+6*3600000}]}
+  else W=RUN.P.filter((p,i)=>p.k==='set'&&i>=RUN.x).map(p=>({s:p.s,e:p.e}));
+  B().startStudy(JSON.stringify({end:RUN.P[RUN.P.length-1].e,lock:!!RUN.lock,win:W}))}catch(e){}}
+function blkStudy(on){if(!B())return;try{if(!on&&B().stopStudy)B().stopStudy()}catch(e){}}
+function runPause(){if(!RUN)return;if(RUN.lock){toast(LOCKMSG);return}
+ if(!RUN.pa&&lockedNow()){askPin('پین والدین برای مکث زودهنگام',doPause);return}doPause()}
+function doPause(){if(!RUN)return;const now=Date.now();
+ if(RUN.pa){const d=now-RUN.pa;RUN.pa=0;for(let y=RUN.x;y<RUN.P.length;y++){RUN.P[y].s+=d;RUN.P[y].e+=d}}else RUN.pa=now;
+ persistRun();syncRun();if(RUN.blk)blkSession();drawRun(true)}
+function lockedNow(){return !!RUN&&RUN.kind==='study'&&!RUN.lock&&S.parent.lock&&pinHas()&&((RUN.P[RUN.P.length-1].e-(RUN.pa||Date.now()))/60000>S.parent.minLeft)}
+function runStop(){if(!RUN)return;if(RUN.lock){toast(LOCKMSG);return}
+ if(lockedNow()){askPin('پین والدین برای پایان زودهنگام',()=>{if(RUN&&confirm('تایمر متوقف شود؟'))finishRun(false)});return}
+ if(!confirm('تایمر متوقف شود؟'))return;finishRun(false)}
+/* پرش بین مرحله‌ها (فقط برنامهٔ معکوس بدون قفل) */
+function retime(){const base=RUN.pa||Date.now();for(let y=RUN.x;y<RUN.P.length;y++){const p=RUN.P[y];p.s=(y===RUN.x)?base:RUN.P[y-1].e;p.e=p.s+p.dur*1000}}
+function afterJump(){RUN.ann=-1;persistRun();syncRun();if(RUN.blk)blkSession();drawRun(true)}
+function runSkip(){if(!RUN||RUN.lock||RUN.kind!=='plan')return;RUN.x++;if(RUN.x>=RUN.P.length){finishRun(true);return}retime();afterJump()}
+function runPrev(){if(!RUN||RUN.lock||RUN.kind!=='plan')return;const now=RUN.pa||Date.now();
+ if(now-RUN.P[RUN.x].s<=2000&&RUN.x>0&&RUN.P[RUN.x-1].k!=='lead')RUN.x--;retime();afterJump()}
+function runRestart(){if(!RUN||RUN.lock||RUN.kind!=='plan')return;RUN.x=0;retime();afterJump()}
+function finishRun(done,quiet){
+ clearInterval(RIV);RIV=null;const T=RUN;RUN=null;persistRun();if(T&&T.blk){blkStudy(false);if(!done&&!quiet)ev('early_end',T.title)}B()&&B().keepAwake&&B().keepAwake(false);
+ if(!done&&native()){try{B().tmStop()}catch(e){}}
+ if(T){
+  const wasR=RUN;RUN=T;const sec=Math.round(studied());RUN=wasR;
+  const full=T.P.filter(p=>p.k==='set').reduce((a,p)=>a+p.dur,0);
+  if(T.kind==='study'){const sc=done?full:sec;if(sc>=10){S.history.push({date:dkey(new Date()),ts:Date.now(),subject:T.title,color:T.color,sec:Math.round(sc)});store('st_v1',S)}}
+  else{const el=done?full:Math.round(T.P.filter((p,i)=>p.k==='set'&&i<T.x).reduce((a,p)=>a+p.dur,0));S.cdh.unshift({date:dkey(new Date()),ts:Date.now(),name:T.title,sec:el,done:!!done});S.cdh=S.cdh.slice(0,30);store('st_v1',S)}
+  if(done&&!native()){beep(523,.35);beep(659,.35,.2);beep(784,.35,.4);beep(1047,.4,.6)}}
+ $('run').style.display='none';
+ if(done&&T&&T.kind==='plan'&&!quiet)showEnd(T);
+ else if(!quiet)toast(done?'پایان یافت':'متوقف شد');
+ render()}
+function showEnd(T){const e=$('run');e.className='ph-p';e.dataset.c='';
+ e.innerHTML='<div class="cdfill" style="height:100%"></div><div class="rnm">پایان یافت</div><div class="rl">'+esc(T.title)+'</div><div class="rb"><button onclick="endAgain('+(T.planId||0)+')">دوباره</button><button onclick="$(\'run\').style.display=\'none\'">تمام</button></div>';e.style.display='flex'}
+function endAgain(id){$('run').style.display='none';runPlan(id)}
+function showRun(){const e=$('run');e.className='';e.dataset.c='';e.dataset.k='';e.dataset.d='';
+ e.innerHTML='<div class="cdfill" id="rfill"></div><div class="rtop" id="rt"></div><div class="rnm" id="rnm"></div><div class="rl" id="rl"></div><div class="rex" id="rex"></div><div class="rd" id="rdd"></div><div class="cdp" id="rdash"></div><div id="rov" style="opacity:.75;font-size:13px"></div><div id="rctl"></div>';
+ e.style.display='flex';drawRun(true)}
+function ctlHtml(){
+ if(RUN.lock)return '<div class="rlock">'+IC.lock.replace('<svg','<svg style="width:18px;height:18px;vertical-align:middle;fill:none;stroke:#fff;stroke-width:2"')+' قفل شخصی روشن است<br>تا پایان آخرین دور باز نمی‌شود و متوقف هم نمی‌شود</div>';
+ if(RUN.kind==='plan')return '<div class="cdc"><button onclick="runRestart()" aria-label="از اول">'+IC.reset+'</button><button onclick="runPrev()" aria-label="قبلی">'+IC.prev+'</button><button onclick="runPause()" aria-label="مکث">'+(RUN.pa?IC.play:IC.pause)+'</button><button onclick="runSkip()" aria-label="بعدی">'+IC.next+'</button></div><div class="rb" style="margin-top:18px"><button onclick="runStop()">تمام</button></div>';
+ return '<div class="rb"><button onclick="runPause()">'+(RUN.pa?'ادامه':'مکث')+'</button><button onclick="runStop()">پایان</button></div>'}
+function drawRun(force){if(!RUN||!$('rt'))return;const p=RUN.P[RUN.x],now=RUN.pa||Date.now(),e=$('run');
+ const cls=RUN.pa?'ph-p':p.k==='lead'?'ph-l':p.k==='set'?'ph-a':'ph-r';if(e.dataset.c!==cls){e.className=cls;e.dataset.c=cls}
+ $('rt').textContent=RUN.kind==='plan'?RUN.title:(RUN.lock?'قفل شخصی':'');
+ $('rnm').textContent=p.nm||p.lbl;$('rl').textContent=(p.sub||'')+(RUN.pa?' · مکث':'');
+ {const x=RUN.kind==='study'?examFor(RUN.title):null,r=$('rex');r.style.display=x?'inline-block':'none';r.textContent=x?examTxt(x):''}
+ $('rdd').textContent=mmss((p.e-now)/1000,true);
+ $('rfill').style.height=Math.max(0,Math.min(100,(now-p.s)/(p.dur*1000)*100))+'%';
+ if(e.dataset.d!==String(RUN.x)||force){e.dataset.d=String(RUN.x);
+  $('rdash').innerHTML=RUN.P.length>40?'':RUN.P.map((q,i)=>'<i class="'+(i<RUN.x?'d':i===RUN.x?'c':'')+(q.k==='rest'?' r':'')+'"></i>').join('')}
+ $('rov').textContent='باقی‌مانده کل: '+mmss((RUN.P[RUN.P.length-1].e-now)/1000,true);
+ const ck=RUN.lock+'|'+RUN.kind+'|'+!!RUN.pa;if(e.dataset.k!==ck){e.dataset.k=ck;$('rctl').innerHTML=ctlHtml()}}
+function restoreRun(){const r=load('st_run',null);if(!r||!r.P||!r.P.length)return;
+ RUN=r;if(!RUN.pa&&Date.now()>=RUN.P[RUN.P.length-1].e){finishRun(true,true);return}
+ B()&&B().keepAwake&&B().keepAwake(true);if(RUN.blk)blkSession();showRun();clearInterval(RIV);RIV=setInterval(tickRun,250);tickRun()}
+
+/* ===== کرونومتر ===== */
+let SW=load('st_sw',{run:0,t0:0,acc:0,laps:[]});
+const swMs=()=>SW.acc+(SW.run?Date.now()-SW.t0:0);
+function fms(ms,en){const F=en?String:fa;const t=Math.floor(ms/10),cs=t%100,s=Math.floor(t/100)%60,m=Math.floor(t/6000)%60,h=Math.floor(t/360000);return F((h?h+':':'')+pad2(m)+':'+pad2(s)+'.'+pad2(cs))}
+function swSt(){store('st_sw',SW)}
+function swMain(){if(!SW.run){SW.run=1;SW.t0=Date.now();B()&&B().keepAwake&&B().keepAwake(true)}else{SW.laps.push(swMs())}swSt();swDraw()}
+function swPause(){if(!SW.run)return;SW.acc+=Date.now()-SW.t0;SW.run=0;B()&&B().keepAwake&&B().keepAwake(false);swSt();swDraw()}
+function swReset(){if(swMs()>0&&!confirm('کرونومتر صفر شود؟'))return;SW={run:0,t0:0,acc:0,laps:[]};B()&&B().keepAwake&&B().keepAwake(false);swSt();swDraw()}
+function swSave(){const ms=swMs();if(ms<=0){toast('زمانی برای ذخیره نیست');return}
+ S.skSaved.unshift({id:uid(),name:'زمان '+fa(S.skSaved.length+1),ms:Math.round(ms),temp:!!SW.run,laps:SW.laps.length});store('st_v1',S);toast(SW.run?'ذخیرهٔ موقت انجام شد':'ذخیره شد');swDraw()}
+function swRen(id){const e=S.skSaved.find(x=>x.id===id);if(!e)return;const n=prompt('نام جدید',e.name);if(n&&n.trim()){e.name=n.trim();store('st_v1',S);swDraw()}}
+function swDel(id){if(!confirm('حذف شود؟'))return;S.skSaved=S.skSaved.filter(x=>x.id!==id);store('st_v1',S);swDraw()}
+function swDelAll(){if(!S.skSaved.length||!confirm('همهٔ زمان‌های ذخیره‌شده حذف شوند؟'))return;S.skSaved=[];store('st_v1',S);swDraw()}
+function lapsHtml(){const L=SW.laps;if(!L.length)return '<div class="empty">هنوز دوری ثبت نشده.</div>';
+ const d=L.map((v,i)=>v-(i?L[i-1]:0));let mn=Math.min(...d),mx=Math.max(...d);
+ return d.map((v,i)=>i).reverse().map(i=>'<div class="lap"><b>'+(i+1)+'</b><span class="'+(d.length>1&&d[i]===mn?'fastl':d.length>1&&d[i]===mx?'slowl':'')+'">'+fms(d[i],true)+'</span><span class="mut">'+fms(L[i],true)+'</span></div>').join('')}
+function savedHtml(){if(!S.skSaved.length)return '<div class="mut" style="padding:8px">چیزی ذخیره نشده.</div>';
+ return S.skSaved.map(e=>'<div class="lap"><span style="direction:rtl"><b>'+esc(e.name)+'</b> '+(e.temp?'<span class="tag tmp">موقت</span>':'')+'</span><span style="color:'+(e.temp?'var(--slow)':'inherit')+'">'+fms(e.ms,true)+'</span><span><button class="ib" onclick="swRen('+e.id+')">'+IC.edit+'</button> <button class="ib" onclick="swDel('+e.id+')">'+IC.del+'</button></span></div>').join('')}
+function swDraw(){const d=$('swd');if(!d)return;updSW();
+ $('swmain').textContent=SW.run?'ثبت دور':(SW.acc>0?'ادامه':'شروع');$('swps').style.display=SW.run?'':'none';
+ $('laps').innerHTML=lapsHtml();const sv=$('swsv');if(sv)sv.innerHTML=savedHtml()}
+function updSW(){const d=$('swd');if(d)d.textContent=fms(swMs(),true)}
+setInterval(()=>{if(SW.run)updSW()},60);
+
+/* ===== تایمر معکوس (مثل برنامهٔ ورزشی: چرخه‌ها با فعالیت و استراحت دلخواه) ===== */
+function normPlan(p){if(p.cycles)return p;
+ const cycles=(p.items||[]).map(i=>({name:i.n,rep:1,segs:[{t:'a',n:i.n,d:i.d}].concat(i.r>0?[{t:'r',n:'استراحت',d:i.r}]:[])}));
+ return{id:p.id,name:p.name,cycles}}
+const cycSec=c=>c.rep*c.segs.reduce((a,x)=>a+x.d,0);
+function planSec(p){return p.cycles.reduce((a,c)=>a+cycSec(c),0)}
+function cdHtml(){let h='<div class="scr"><button class="btn" onclick="planSheet(0)">+ برنامهٔ جدید</button><div style="height:10px"></div>';
+ if(!S.cdp.length)h+='<div class="empty">برنامه‌ای نیست. هر برنامه چند «چرخه» دارد؛ هر چرخه چند زمان فعالیت و استراحت به دلخواه و تعداد تکرار.</div>';
+ for(const p of S.cdp)h+='<div class="card"><div class="row"><b>'+esc(p.name)+'</b><span class="sp"></span><span class="mut">'+fdur(planSec(p))+'</span></div><div class="mut" style="margin:4px 0">'+p.cycles.map(c=>esc(c.name||'چرخه')+(c.rep>1?' ×'+fa(c.rep):'')).join(' ← ')+'</div><div class="row" style="margin-top:8px"><button class="btn" onclick="runPlan('+p.id+')">▶ اجرا</button><button class="ib" aria-label="ویرایش" onclick="planSheet('+p.id+')">'+IC.edit+'</button></div></div>';
+ if(S.cdh.length){h+='<div class="mut" style="margin:10px 2px 6px">اجراهای اخیر</div><div class="card">'+S.cdh.slice(0,10).map(x=>'<div class="lap"><span style="direction:rtl">'+esc(x.name)+'</span><span class="mut" style="direction:rtl">'+fa(x.date)+'</span><span style="direction:rtl">'+fdur(x.sec)+(x.done?'':' (ناتمام)')+'</span></div>').join('')+'</div>'}
+ return h+'</div>'}
+function runPlan(id){const p=S.cdp.find(x=>x.id===id);if(!p)return;const list=[];
+ p.cycles.forEach((c,ci)=>{for(let r=1;r<=c.rep;r++)c.segs.forEach(sg=>{const act=sg.t==='a';
+  list.push({k:act?'set':'rest',d:sg.d,nm:sg.n||(act?'فعالیت':'استراحت'),sub:(act?'فعالیت':'استراحت')+' · '+(c.name||'چرخهٔ '+fa(ci+1))+(c.rep>1?' ('+fa(r)+' از '+fa(c.rep)+')':'')})})});
+ if(!list.length)return;startRun({kind:'plan',title:p.name,planId:p.id,list,lead:S.lead,lock:S.lockOn})}
+let EDP=null;
+function planSheet(id){const ex=id?S.cdp.find(x=>x.id===id):null;
+ EDP=JSON.parse(JSON.stringify(ex||{name:'',cycles:[{name:'',rep:3,segs:[{t:'a',n:'مطالعه',d:1500},{t:'r',n:'استراحت',d:300}]}]}));EDP._id=ex?ex.id:0;
+ openSheet(edHtml(),()=>{edSync();
+  const cycles=EDP.cycles.map(c=>({name:c.name.trim(),rep:c.rep,segs:c.segs.filter(x=>x.d>0)})).filter(c=>c.segs.length);
+  if(!cycles.length){toast('حداقل یک زمان با مدت لازم است');return false}
+  const o={id:EDP._id||uid(),name:EDP.name.trim()||'برنامه',cycles};if(ex)S.cdp[S.cdp.indexOf(ex)]=o;else S.cdp.push(o);save();render()})}
+function edHtml(){const P=EDP;
+ let h='<label class="l" style="margin-top:0">نام برنامه</label><input class="txt" id="p_n" value="'+esc(P.name)+'" placeholder="مثلاً مرور شبانه">';
+ P.cycles.forEach((c,i)=>{
+  h+='<div class="card" style="margin-top:10px"><div class="row"><input class="txt" id="cn_'+i+'" value="'+esc(c.name)+'" placeholder="نام چرخه (مثلاً ریاضی)"><button class="ib" aria-label="حذف چرخه" onclick="edDelCyc('+i+')">'+IC.del+'</button></div>';
+  c.segs.forEach((sg,j)=>{const m=Math.floor(sg.d/60),sc=sg.d%60;
+   h+='<div class="sg '+sg.t+'"><span class="sgt">'+(sg.t==='a'?'فعالیت':'استراحت')+'</span><input class="sgn" id="sn_'+i+'_'+j+'" value="'+esc(sg.n)+'" placeholder="نام"><div class="ms"><input class="num" id="sm_'+i+'_'+j+'" type="text" inputmode="decimal" value="'+m+'"><b>:</b><input class="num" id="ss_'+i+'_'+j+'" type="text" inputmode="decimal" value="'+pad2(sc)+'"></div><button class="ib" aria-label="حذف" onclick="edDelSeg('+i+','+j+')">'+IC.del+'</button></div>'});
+  h+='<div class="mut" style="margin-top:2px">مدت: دقیقه : ثانیه</div><div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="edAddSeg('+i+',\'a\')">+ فعالیت</button><button class="btn sec sm" onclick="edAddSeg('+i+',\'r\')">+ استراحت</button></div><label class="l">تکرار این چرخه</label>'+stepper('cr_'+i,c.rep,1,99,1)+'</div>'});
+ h+='<button class="add" style="margin-top:10px" onclick="edAddCyc()">+ چرخهٔ جدید</button>'+(EDP._id?'<button class="btn dng" style="margin-top:14px" onclick="delPlan('+EDP._id+')">حذف برنامه</button>':'');
+ return h}
+function edSync(){const P=EDP;if(!$('p_n'))return;P.name=$('p_n').value;
+ P.cycles.forEach((c,i)=>{c.name=$('cn_'+i).value;c.rep=Math.round(rd('cr_'+i,1,1,99));
+  c.segs.forEach((sg,j)=>{sg.n=$('sn_'+i+'_'+j).value;sg.d=Math.round(rd('sm_'+i+'_'+j,0,0,999))*60+Math.round(rd('ss_'+i+'_'+j,0,0,3599))})})}
+function edRe(){edSync();$('shc').innerHTML=edHtml()}
+function edAddSeg(i,t){edSync();EDP.cycles[i].segs.push({t,n:t==='a'?'فعالیت':'استراحت',d:t==='a'?300:60});$('shc').innerHTML=edHtml()}
+function edDelSeg(i,j){edSync();EDP.cycles[i].segs.splice(j,1);$('shc').innerHTML=edHtml()}
+function edAddCyc(){edSync();EDP.cycles.push({name:'',rep:1,segs:[{t:'a',n:'فعالیت',d:300},{t:'r',n:'استراحت',d:60}]});$('shc').innerHTML=edHtml()}
+function edDelCyc(i){if(!confirm('این چرخه حذف شود؟'))return;edSync();EDP.cycles.splice(i,1);$('shc').innerHTML=edHtml()}
+function delPlan(id){if(!confirm('برنامه حذف شود؟'))return;S.cdp=S.cdp.filter(x=>x.id!==id);save();closeSheet();render()}
+
+/* ===== صداها ===== */
+const EVS=[['set','شروع مطالعه / مرحله'],['rest','شروع استراحت'],['tick','۳ ثانیهٔ آخر'],['done','پایان']];
+let PEND=null;
+function sndHtml(){let h='';
+ for(const e of EVS){const s=S.snd[e[0]]||{t:'def'};
+  h+='<div class="card"><div class="row"><b>'+e[1]+'</b><span class="sp"></span><button class="ib" aria-label="پخش" onclick="sndPrev(\''+e[0]+'\')">'+IC.play+'</button></div><select class="txt" style="margin-top:8px" onchange="sndSel(\''+e[0]+'\',this.value)"><option value="def"'+(s.t==='def'?' selected':'')+'>صدای پیش‌فرض</option><option value="none"'+(s.t==='none'?' selected':'')+'>بی‌صدا</option><option value="file"'+(s.t==='file'?' selected':'')+'>فایل انتخابی'+(s.name?' — '+esc(s.name):'')+'</option></select>'+(s.t==='file'?'<button class="btn sec sm" style="margin-top:8px" onclick="sndPick(\''+e[0]+'\')">انتخاب فایل دیگر</button>':'')+'</div>'}
+ return h}
+function sndSel(ev,v){const o=S.snd[ev]||{t:'def'};if(v==='file'&&!o.f){sndPick(ev);render();return}o.t=v;S.snd[ev]=o;save();render()}
+function sndPick(ev){if(!B()||!B().pickSound){toast('انتخاب فایل فقط در برنامهٔ اندروید ممکن است');return}PEND=ev;B().pickSound()}
+window.onSndPicked=function(id,name,res){if(res===2){alert('فایل بزرگ است. حداکثر ۱ مگابایت.');return}if(res!==1){alert('فایل خوانده نشد');return}
+ if(PEND){S.snd[PEND]={t:'file',f:id,name:name};save();PEND=null;render();toast('فایل انتخاب شد')}};
+function sndPrev(ev){const s=S.snd[ev]||{t:'def'};if(s.t==='none')return;
+ if(s.t==='file'&&s.f&&B()&&B().sndPlay){B().sndPlay(s.f);return}
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!_ac&&AC)_ac=new AC();const fq={set:880,rest:392,tick:1000,done:784}[ev];beep(fq,.3);if(B()&&B().alarm&&ev==='done')B().alarm()}catch(e){}}
+
+/* ===== تب تایمر ===== */
+function vTimer(){
+ let h='<div class="seg">'+[['sw','کرونومتر'],['cd','تایمر معکوس']].map(t=>'<button class="'+(SUB===t[0]?'on':'')+'" onclick="SUB=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div>';
+ if(SUB==='sw'){
+  h+='<div class="sw"><div class="swtop"><button class="ib pr" style="width:50px;height:50px" aria-label="ذخیره" onclick="swSave()">'+IC.save+'</button><div class="swd" id="swd">'+fms(swMs(),true)+'</div><button class="ib pr" style="width:50px;height:50px" aria-label="صفر" onclick="swReset()">'+IC.reset+'</button></div>'+
+  '<div class="row"><button class="btn" id="swmain" style="padding:15px;font-size:17px" onclick="swMain()"></button><button class="ib pr" id="swps" style="width:54px;height:54px" aria-label="توقف" onclick="swPause()">'+IC.pause+'</button></div><div class="laps" id="laps"></div>'+
+  '<details style="margin-top:6px"><summary class="mut" style="padding:8px 2px">زمان‌های ذخیره‌شده ('+fa(S.skSaved.length)+')</summary><div style="max-height:30vh;overflow-y:auto" id="swsv"></div><button class="btn sec sm" style="margin:8px 0" onclick="swDelAll()">حذف همه</button></details></div>';
+  setTimeout(swDraw,0)}
+ else h+=cdHtml();
+ return h}
+
+/* ===== تنظیمات و یادآوری ===== */
+function tg(on,fn){return '<button class="tgl'+(on?' on':'')+'" onclick="'+fn+'"></button>'}
+function setRow(t,ctl,hnt){return '<div class="card"><div class="row"><b>'+t+'</b>'+(hnt?hint():'')+'<span class="sp"></span>'+ctl+'</div>'+(hnt?'<div class="hint">'+hnt+'</div>':'')+'</div>'}
+function grp(t){return '<div class="mut" style="margin:16px 2px 6px;font-weight:700">'+t+'</div>'}
+function goalSheet(){openSheet('<label class="l" style="margin-top:0">هدف مطالعهٔ روزانه (دقیقه). صفر یعنی خاموش</label>'+stepper('gl_m',S.goal,0,720,15),()=>{S.goal=Math.round(rd('gl_m',0,0,720));save();render()})}
+function vSet(){
+ const n=bl().length;
+ return '<div class="scr">'+
+ grp('مسدودسازی')+
+ '<div class="card"><div class="row"><b>برنامه‌ها</b>'+hint()+'<span class="sp"></span><span class="mut">'+(S.blk.type==='allow'?'فقط '+fa(n)+' برنامه مجاز':fa(n)+' برنامه مسدود')+' · '+({study:'هنگام مطالعه',plan:'ساعت‌های برنامه',always:'همیشه'}[S.blk.mode]||'')+'</span></div><div class="hint">برنامه‌های انتخابی هنگام مطالعه بسته می‌شوند. کاملاً غیرقابل دور زدن نیست: می‌شود مجوز را خاموش کرد، برنامه را حذف کرد یا حالت ایمن زد.</div><div class="row" style="margin-top:10px"><button class="btn" onclick="gBlk()">انتخاب برنامه‌ها</button><button class="btn sec" onclick="permOpen()">فعال‌سازی مسدودسازی</button></div></div>'+
+ grp('والدین')+parentCard()+
+ grp('مطالعه')+
+ setRow('هدف روزانه','<span class="mut">'+(S.goal?fdur(S.goal*60):'خاموش')+'</span><button class="btn sec sm" onclick="gate(goalSheet,\'پین والدین برای تغییر هدف\')">تغییر</button>')+
+ setRow('یادآوری شروع درس',tg(S.rem.on,'togRem()'),'اعلان چند دقیقه قبل از شروع هر درس (برای یک هفتهٔ آینده؛ هفته‌ای یک بار برنامه را باز کنید).')+
+ (S.rem.on?'<div class="card"><div class="row"><span>چند دقیقه قبل</span><span class="sp"></span><div style="width:140px">'+stepper('s_rem',S.rem.min,0,60,5)+'</div></div><div id="perm" class="mut" style="margin-top:8px"></div></div>':'')+
+ setRow('مهلت آماده‌شدن تایمر معکوس','<div style="width:130px">'+stepper('s_lead',S.lead,0,30,1)+'</div>','چند ثانیه قبل از شروع برنامه‌های تایمر معکوس.')+
+ grp('ظاهر و صدا')+
+ setRow('تم','<select class="txt" style="width:auto" onchange="S.theme=this.value;save();applyTheme()"><option value="auto"'+(S.theme==='auto'?' selected':'')+'>خودکار</option><option value="light"'+(S.theme==='light'?' selected':'')+'>روشن</option><option value="dark"'+(S.theme==='dark'?' selected':'')+'>تیره</option></select>')+
+ setRow('لرزش',tg(S.vib,'S.vib=!S.vib;save();render()'))+
+ setRow('بی‌صدا',tg(S.mute,'S.mute=!S.mute;save();render()'),'بوق‌ها پخش نمی‌شوند. لرزش جداگانه است.')+
+ '<details class="card"><summary style="font-weight:700">صداها</summary><div style="margin-top:8px">'+sndHtml()+'</div></details>'+
+ grp('اطلاعات')+
+ '<div class="card"><b>پشتیبان</b><div class="row" style="margin-top:8px"><button class="btn sec" onclick="gExport()">ذخیره در فایل</button><button class="btn sec" onclick="gImport()">بازیابی از فایل</button></div></div>'+
+ '<div class="mut" style="text-align:center;padding:10px">StudyTimer · نسخهٔ ۰.۶</div></div>'}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='s_lead'){S.lead=Math.round(rd('s_lead',5,0,30));save()}if(t.id==='s_rem'){S.rem.min=Math.round(rd('s_rem',5,0,60));save()}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.id==='s_lead'){S.lead=Math.round(rd('s_lead',5,0,30));save()}if(t.id==='s_rem'){S.rem.min=Math.round(rd('s_rem',5,0,60));save()}});
+function togRem(){S.rem.on=!S.rem.on;save();if(S.rem.on&&B()&&B().reqNotif)B().reqNotif();render()}
+function refreshPerm(){const e=$('perm');if(!e)return;if(!B()||!B().permState){e.textContent='این بخش فقط در برنامهٔ اندروید کار می‌کند.';return}
+ try{const p=JSON.parse(B().permState());e.innerHTML=p.notif?'اعلان‌ها فعال است. یادآوری ممکن است تا چند دقیقه دیر بیاید.':'<b>اعلان‌ها غیرفعال است</b> <button class="btn sec sm" onclick="B().reqNotif()">فعال‌سازی</button>'}catch(x){}}
+window.onResumeApp=function(){if(TAB==='set')refreshPerm();if(TAB==='today'&&!SHEET&&!RUN&&!BPAGE)render();if(BPAGE==='perm')permDraw(true);if(BPAGE==='exams')examsDraw();schedRem();if(RUN)tickRun()};
+function schedRem(){if(!B()||!B().schedSet)return;
+ try{const L=[];if(S.rem.on){const now=Date.now();
+  for(let d=0;d<7;d++){const dt=new Date();dt.setDate(dt.getDate()+d);const wi=wdIdx(dt);
+   for(const l of S.week[wi]){const p=l.start.split(':');const t=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),+p[0],+p[1],0).getTime()-S.rem.min*60000;
+    if(t>now)L.push({id:(l.id%100000)*10+d,t,title:'زمان مطالعهٔ '+l.subject,body:S.rem.min?('تا '+fa(S.rem.min)+' دقیقهٔ دیگر شروع می‌شود'):'الان شروع می‌شود'})}}}
+  B().schedSet(JSON.stringify(L))}catch(e){}}
+function doExport(){const j=JSON.stringify({app:'studytimer',v:1,data:S});if(B()&&B().exportData)B().exportData('studytimer-backup.json',j);else toast('فقط در برنامهٔ اندروید')}
+window.onExportDone=ok=>toast(ok?'پشتیبان ذخیره شد':'ذخیره نشد');
+window.onImportData=function(t){try{const o=JSON.parse(t);if(!o||o.app!=='studytimer'||!o.data)throw 0;if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;S=Object.assign({},DEF,o.data);for(let i=0;i<7;i++)if(!S.week[i])S.week[i]=[];S.cdp=(S.cdp||[]).map(normPlan);for(const k in S.snd)if(S.snd[k]&&S.snd[k].t==='file')S.snd[k]={t:'def'};save();applyTheme();render();toast('بازیابی شد')}catch(e){alert('فایل پشتیبان معتبر نیست')}};
+
+/* ===== پین والدین (فاز ۳) ===== */
+const pinHas=()=>{try{return !!(B()&&B().pinHas&&B().pinHas())}catch(e){return false}};
+function pinMsg(r){return r.lock>0?'قفل شد؛ '+fa(r.lock)+' ثانیه صبر کنید':(r.err==='format'?'پین باید ۴ تا ۶ رقم باشد':'پین اشتباه است؛ '+fa(r.left||0)+' تلاش مانده')}
+function pinIn(id,ph){return '<input class="num" id="'+id+'" type="password" inputmode="numeric" maxlength="6" placeholder="'+ph+'" autocomplete="off" style="margin-top:8px">'}
+const pinVal=id=>clean($(id).value).replace(/\./g,'');
+function askPin(title,cb){
+ openSheet('<div style="font-weight:600">'+title+'</div>'+pinIn('pin_i','پین')+'<div id="pin_e" style="color:var(--slow);margin-top:8px;min-height:22px"></div>',()=>{
+  let r={ok:false,lock:0,left:0};try{r=JSON.parse(B().pinVerify(pinVal('pin_i')))}catch(e){}
+  if(r.ok){closeSheet();setTimeout(cb,0);return false}
+  $('pin_e').textContent=pinMsg(r);$('pin_i').value='';return false},'تأیید')}
+function gBlk(){gate(blkOpen,'پین والدین برای تغییر فهرست مسدودها')}
+function gImport(){gate(()=>{B()&&B().importData?B().importData():toast('فقط در برنامهٔ اندروید')},'پین والدین برای بازیابی')}
+function gExport(){gate(doExport,'پین والدین برای پشتیبان‌گیری')}
+function gate(cb,title){if(!pinHas()){cb();return}askPin(title||'پین والدین را وارد کنید',cb)}
+function pinSetSheet(first){const has=pinHas();
+ openSheet('<div style="font-weight:600">'+(has?'تغییر پین والدین':'ساخت پین والدین')+'</div><div class="mut" style="margin-top:4px">پین ۴ تا ۶ رقم است و فقط والد باید بداند.</div>'+(has?pinIn('pin_o','پین فعلی'):'')+pinIn('pin_n','پین جدید')+pinIn('pin_c','تکرار پین جدید')+'<div id="pin_e" style="color:var(--slow);margin-top:8px;min-height:22px"></div>',()=>{
+  const n=pinVal('pin_n'),c=pinVal('pin_c');
+  if(!/^\d{4,6}$/.test(n)){$('pin_e').textContent='پین باید ۴ تا ۶ رقم باشد';return false}
+  if(n!==c){$('pin_e').textContent='دو پین یکسان نیستند';return false}
+  let r={ok:false};try{r=JSON.parse(B().pinSet(has?pinVal('pin_o'):'',n))}catch(e){}
+  if(!r.ok){$('pin_e').textContent=pinMsg(r);return false}
+  closeSheet();toast('پین ذخیره شد');render();return false},'ذخیره')}
+function pinRemoveSheet(){
+ openSheet('<div style="font-weight:600">حذف پین والدین</div>'+pinIn('pin_i','پین فعلی')+'<div id="pin_e" style="color:var(--slow);margin-top:8px;min-height:22px"></div>',()=>{
+  let r={ok:false};try{r=JSON.parse(B().pinRemove(pinVal('pin_i')))}catch(e){}
+  if(!r.ok){$('pin_e').textContent=pinMsg(r);return false}
+  closeSheet();toast('پین حذف شد');render();return false},'حذف')}
+function minLeftSheet(){openSheet('<label class="l" style="margin-top:0">پایان زودهنگام بدون پین مجاز است وقتی کمتر از این مدت (دقیقه) به پایان جلسه مانده باشد</label>'+stepper('pl_m',S.parent.minLeft,0,120,5),()=>{S.parent.minLeft=Math.round(rd('pl_m',0,0,120));save();render()})}
+function parentCard(){const has=pinHas(),P=S.parent;
+ return '<div class="card"><div class="row"><b>والدین</b>'+hint()+'<span class="sp"></span><span class="st '+(has?'y':'n')+'">'+(has?'پین فعال':'پین ندارد')+'</span></div>'+
+ '<div class="hint">پین این‌ها را قفل می‌کند: فهرست مسدودها، پایان یا مکث زودهنگام جلسه، این تنظیمات، هدف، گزارش، پشتیبان و بازیابی. فراموشی پین فقط با پاک‌کردن داده‌های برنامه حل می‌شود و همهٔ اطلاعات پاک می‌شود؛ پشتیبان بگیرید.</div>'+
+ '<div class="row" style="margin-top:10px;flex-wrap:wrap">'+(has?'<button class="btn sec sm" onclick="pinSetSheet()">تغییر پین</button><button class="btn sec sm" onclick="pinRemoveSheet()">حذف پین</button>':'<button class="btn sm" onclick="pinSetSheet()">ساخت پین</button>')+'</div>'+
+ (has?'<div class="row" style="margin-top:12px"><span>قفل جلسهٔ مطالعه</span><span class="sp"></span><button class="tgl'+(P.lock?' on':'')+'" onclick="gate(()=>{S.parent.lock=!S.parent.lock;save();render()})"></button></div>'+
+ '<div class="row" style="margin-top:12px"><span>پایان بدون پین: کمتر از '+fa(P.minLeft)+' دقیقه مانده</span><span class="sp"></span><button class="btn sec sm" onclick="gate(minLeftSheet)">تغییر</button></div>'+
+ '<div class="row" style="margin-top:12px"><span>قفل حذف درس‌ها</span><span class="sp"></span><button class="tgl'+(P.lockWeek?' on':'')+'" onclick="gate(()=>{S.parent.lockWeek=!S.parent.lockWeek;save();render()})"></button></div>':'')+'</div>'}
+
+/* ===== آمار ===== */
+let STM='day';
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-wdIdx(d));return d.getTime()}
+function vStat(){const t0=new Date();t0.setHours(0,0,0,0);const from=STM==='day'?t0.getTime():weekStart();
+ const H=S.history.filter(x=>(x.ts||0)>=from);const by={};H.forEach(x=>{(by[x.subject]=by[x.subject]||{sec:0,color:x.color||'#5b8def'}).sec+=x.sec});
+ const rows=Object.entries(by).sort((a,b)=>b[1].sec-a[1].sec);const tot=rows.reduce((a,r)=>a+r[1].sec,0),mx=rows.length?rows[0][1].sec:1;
+ let h='<div class="seg"><button class="'+(STM==='day'?'on':'')+'" onclick="STM=\'day\';render()">امروز</button><button class="'+(STM==='week'?'on':'')+'" onclick="STM=\'week\';render()">این هفته</button></div><div class="scr">';
+ h+='<div class="card row"><span class="mut">مجموع مطالعه</span><span class="sp"></span><b>'+(tot?fdur(tot):fa(0)+' دقیقه')+'</b></div>';
+ if(STM==='week'){const d=[0,0,0,0,0,0,0];H.forEach(x=>{d[wdIdx(new Date(x.ts))]+=x.sec});const m=Math.max(...d,1);
+  h+='<div class="card"><div class="mut" style="margin-bottom:8px">مطالعهٔ هر روز</div><div style="display:flex;gap:6px;align-items:flex-end;height:120px">'+d.map((v,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><div style="font-size:10px;color:var(--mut)">'+(v?fa(Math.round(v/60)):'')+'</div><div style="width:100%;background:var(--pri);border-radius:6px 6px 0 0;height:'+(v?Math.max(4,v/m*80):0)+'px"></div></div>').join('')+'</div><div style="display:flex;gap:6px;margin-top:4px">'+WS.map(x=>'<div class="mut" style="flex:1;text-align:center">'+x+'</div>').join('')+'</div><div class="mut" style="margin-top:4px">عددها به دقیقه است.</div></div>'}
+ if(!rows.length)h+='<div class="empty">'+(STM==='day'?'امروز هنوز مطالعه‌ای ثبت نشده.':'این هفته هنوز مطالعه‌ای ثبت نشده.')+'</div>';
+ else h+='<div class="card"><div class="mut" style="margin-bottom:8px">به تفکیک درس</div>'+rows.map(r=>'<div style="margin-bottom:12px"><div class="row"><span class="dot" style="background:'+r[1].color+'"></span><span>'+esc(r[0])+'</span><span class="sp"></span><b>'+fdur(r[1].sec)+'</b></div><div style="height:10px;background:var(--chip);border-radius:5px;margin-top:5px"><div style="height:10px;border-radius:5px;background:'+r[1].color+';width:'+Math.max(3,r[1].sec/mx*100)+'%"></div></div></div>').join('')+'</div>';
+ h+=(STM==='week'?weekGoalCard():'')+logCard(from);
+ return h+'</div>'}
+
+const LOGT={blocked:a=>'تلاش برای باز کردن «'+a+'»',early_end:a=>'جلسه زودتر پایان یافت: '+a,lock_start:a=>'قفل شخصی شروع شد: '+a};
+function logCard(from){if(!B()||!B().getLog)return '';let L=[];try{L=JSON.parse(B().getLog())}catch(e){}
+ L=L.filter(x=>x.t>=from).sort((a,b)=>b.t-a.t);const bn=L.filter(x=>x.k==='blocked').length;
+ let h='<div class="card"><div class="row"><b>گزارش رویدادها</b>'+hint()+'<span class="sp"></span><span class="mut">'+fa(bn)+' تلاش برای باز کردن برنامهٔ مسدود</span></div><div class="hint">رویدادهای مهم برای والد: تلاش برای باز کردن برنامهٔ مسدود، قطع مجوزها، پایان زودهنگام جلسه. فقط روی همین گوشی ذخیره می‌شود.</div>';
+ if(!L.length)h+='<div class="mut" style="margin-top:8px">رویدادی ثبت نشده.</div>';
+ else h+=L.slice(0,25).map(x=>{const d=new Date(x.t);return '<div class="lap"><span style="direction:rtl">'+esc((LOGT[x.k]||(()=>x.k))(x.a||''))+'</span><span class="mut" style="direction:rtl">'+fa(dkey(d).slice(5))+' '+fa(pad2(d.getHours())+':'+pad2(d.getMinutes()))+'</span></div>'}).join('');
+ return h+(L.length?'<button class="btn sec sm" style="margin-top:8px" onclick="gClearLog()">پاک کردن گزارش</button>':'')+'</div>'}
+function gClearLog(){gate(()=>{B().clearLog();render()},'پین والدین برای پاک‌کردن گزارش')}
+function weekGoalCard(){if(!S.goal)return '';const m=dayTotals(),d0=new Date(weekStart());let ok=0;for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d.getDate()+i);if((m[dkey(d)]||0)>=S.goal*60)ok++}
+ return '<div class="card row"><span class="mut">روزهای رسیده به هدف این هفته</span><span class="sp"></span><b>'+fa(ok)+' از '+fa(7)+'</b></div>'}
+/* ===== مسدودسازی برنامه‌ها (فاز ۲) ===== */
+let APPS=null,BPAGE=null,BQ='',BSEL=new Set();
+const CATRX={social:/(instagram|telegram|whatsapp|facebook|twitter|snapchat|musically|tiktok|ir\.nasim|eitaa|rubika|resaneh|soroush|igap|linkedin|pinterest|reddit|discord|threads|barcelona|wechat|viber|skype)/i,
+ video:/(youtube|netflix|aparat|namava|filimo|twitch|hulu|primevideo|disney|telewebion|filmnet)/i,
+ game:/(game|supercell|king\.|tencent\.ig|callofduty|mojang|kiloo|miniclip|roblox|gameloft|rovio|zynga|playrix|nianticlabs|innersloth)/i};
+function blkPage(){let e=$('blk');if(!e){e=document.createElement('div');e.id='blk';document.body.appendChild(e)}return e}
+function blkClose(){BPAGE=null;const e=$('blk');if(e)e.style.display='none';render()}
+function bhead(t){return '<div class="bh"><button onclick="blkClose()" aria-label="بازگشت">→</button><span>'+t+'</span></div>'}
+function blkOpen(){BPAGE='apps';const e=blkPage();e.style.display='flex';BQ='';BSEL=new Set(bl());
+ if(!B()||!B().getInstalledApps){e.innerHTML=bhead('برنامه‌های مسدود')+'<div class="empty">این بخش فقط در برنامهٔ اندروید کار می‌کند.</div>';return}
+ e.innerHTML=bhead('برنامه‌های مسدود')+'<div class="empty">در حال خواندن فهرست برنامه‌ها…</div>';
+ setTimeout(()=>{if(!APPS){try{APPS=JSON.parse(B().getInstalledApps())}catch(x){APPS=[]}APPS.sort((a,b)=>a.n.localeCompare(b.n,'fa'))}blkDraw()},60)}
+function blkType(t){S.blk.type=t;save();BSEL=new Set(bl());blkDraw()}
+function blkDraw(){const e=$('blk');if(!e||BPAGE!=='apps')return;const al=S.blk.type==='allow';
+ const mode=m=>'<label class="row" style="padding:6px 0"><input type="radio" name="bm" '+(S.blk.mode===m[0]?'checked':'')+' onchange="S.blk.mode=\''+m[0]+'\';save()"> '+m[1]+'</label>';
+ const typ=m=>'<label class="row" style="padding:6px 0"><input type="radio" name="bt" '+(S.blk.type===m[0]?'checked':'')+' onchange="blkType(\''+m[0]+'\')"> '+m[1]+'</label>';
+ e.innerHTML=bhead(al?'برنامه‌های مجاز':'برنامه‌های مسدود')+'<div class="scr">'+
+ (accOk()?'':'<div class="card" style="border-color:var(--slow)"><div style="color:var(--slow);font-weight:600">برای کار کردن مسدودسازی یک مجوز لازم است.</div><button class="btn sm" style="margin-top:8px" onclick="permOpen()">فعال‌سازی</button></div>')+'<div class="card"><div class="row"><b>مسدودسازی</b><span class="sp"></span><button class="tgl'+(S.blk.on?' on':'')+'" onclick="S.blk.on=!S.blk.on;save();blkDraw()"></button></div>'+
+ '<div class="mut" style="margin:8px 0 2px">روش</div>'+[['block','برنامه‌های انتخابی بسته شوند'],['allow','فقط برنامه‌های انتخابی باز باشند']].map(typ).join('')+
+ '<div class="mut" style="margin:8px 0 2px">زمان</div>'+[['study','فقط هنگام مطالعه'],['plan','همیشه در ساعت‌های برنامه'],['always','همیشه']].map(mode).join('')+'</div>'+
+ (al?'<div class="card" style="border-color:'+(BSEL.size?'var(--bd)':'var(--slow)')+'"><div class="mut">'+(BSEL.size?'همهٔ برنامه‌ها به‌جز انتخاب‌شده‌ها و برنامه‌های ضروری (تلفن، پیامک، تنظیمات) بسته می‌شوند.':'هیچ برنامه‌ای انتخاب نشده؛ در زمان مطالعه همهٔ برنامه‌ها (به‌جز ضروری‌ها) بسته می‌شوند.')+'</div></div>':
+  '<div class="card"><div class="mut" style="margin-bottom:6px">پیشنهاد (بعد می‌توانید تیک‌ها را تغییر دهید)</div><div class="row" style="flex-wrap:wrap"><button class="btn sec sm" onclick="blkSug(\'social\')">شبکه‌های اجتماعی</button><button class="btn sec sm" onclick="blkSug(\'game\')">بازی‌ها</button><button class="btn sec sm" onclick="blkSug(\'video\')">ویدیو</button></div></div>')+
+ '<input class="txt" id="bq" placeholder="جستجو" oninput="BQ=this.value;blkList()">'+
+ '<div class="row" style="margin:8px 0"><button class="btn sec sm" onclick="blkAll(true)">انتخاب همه</button><button class="btn sec sm" onclick="blkAll(false)">هیچ</button><span class="sp"></span><span class="mut" id="bcnt"></span></div>'+
+ '<div id="blist"></div></div>';
+ blkList()}
+function blkVis(){const q=BQ.trim().toLowerCase();return (APPS||[]).filter(a=>!q||a.n.toLowerCase().includes(q)||a.p.toLowerCase().includes(q))}
+function blkList(){const L=blkVis();$('bcnt').textContent=fa(BSEL.size)+' انتخاب‌شده';
+ $('blist').innerHTML=L.length?L.map(a=>'<label class="app">'+(a.i?'<img alt="" src="data:image/png;base64,'+a.i+'">':'<span style="width:36px;height:36px;flex:none;border-radius:8px;background:var(--chip)"></span>')+'<span>'+esc(a.n)+'</span><input type="checkbox" data-p="'+esc(a.p)+'" '+(BSEL.has(a.p)?'checked':'')+' onchange="blkTog(this)"></label>').join(''):'<div class="empty">برنامه‌ای پیدا نشد.</div>'}
+function blkTog(el){if(el.checked)BSEL.add(el.dataset.p);else BSEL.delete(el.dataset.p);blkCommit()}
+function blkAll(on){blkVis().forEach(a=>on?BSEL.add(a.p):BSEL.delete(a.p));blkCommit();blkList()}
+function blkSug(k){let n=0;(APPS||[]).forEach(a=>{const hit=k==='game'?(a.g||CATRX.game.test(a.p)):CATRX[k].test(a.p);if(hit&&!BSEL.has(a.p)){BSEL.add(a.p);n++}});blkCommit();blkList();toast(n?fa(n)+' برنامه تیک خورد':'مورد جدیدی پیدا نشد')}
+function blkCommit(){if(S.blk.type==='allow')S.blk.allow=[...BSEL];else S.blk.list=[...BSEL];save();$('bcnt')&&($('bcnt').textContent=fa(BSEL.size)+' انتخاب‌شده')}
+function blkSync(){if(!B()||!B().setBlocked)return;
+ try{const W=[];if(S.blk.mode==='plan'){const now=Date.now();
+  for(let d=0;d<8;d++){const dt=new Date();dt.setDate(dt.getDate()+d);for(const l of S.week[wdIdx(dt)]){const p=l.start.split(':');const st=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),+p[0],+p[1],0).getTime();const en=st+totalMin(l)*60000;if(en>now)W.push({s:st,e:en})}}}
+  B().setBlocked(JSON.stringify({on:!!S.blk.on,mode:S.blk.mode,type:S.blk.type,list:bl(),win:W}))}catch(e){}}
+
+/* فعال‌سازی مسدودسازی: فقط یک مجوز (دسترسی‌پذیری) */
+function permStateNow(){try{return JSON.parse(B().permState())}catch(e){return{}}}
+function permOpen(){BPAGE='perm';const e=blkPage();e.style.display='flex';permDraw(false)}
+function permDraw(auto){const e=$('blk');if(!e||BPAGE!=='perm')return;
+ if(!B()||!B().permState){e.innerHTML=bhead('فعال‌سازی مسدودسازی')+'<div class="empty">این بخش فقط در برنامهٔ اندروید کار می‌کند.</div>';return}
+ const st=permStateNow();
+ e.innerHTML=bhead('فعال‌سازی مسدودسازی')+'<div class="scr">'+
+  '<div class="card" style="text-align:center">'+(st.acc?'<div style="color:var(--ok);font-weight:700;font-size:18px">فعال است ✓</div><div class="mut" style="margin-top:6px">مسدودسازی آماده است. مجوز دیگری لازم نیست.</div>':
+   '<div style="font-weight:700;margin-bottom:10px">فقط یک مجوز لازم است</div><div style="text-align:right;line-height:2.2">۱. دکمهٔ «ادامه» را بزنید<br>۲. در فهرست، «StudyTimer» را باز کنید<br>۳. کلید را روشن کنید و برگردید</div><button class="btn" style="margin-top:12px" onclick="B().openPermission(\'acc\')">ادامه</button>')+'</div>'+
+  (st.acc?'':'<div class="card"><div class="row"><b>گزینه خاکستری است؟</b>'+hint()+'</div><div class="hint">در اندروید ۱۳ به بعد، برای برنامه‌های نصب‌شده از بیرون اول باید «تنظیم محدود» آزاد شود: دکمهٔ زیر را بزنید، سه‌نقطهٔ بالای صفحه ← «Allow restricted settings»، بعد دوباره «ادامه».</div><button class="btn sec sm" style="margin-top:8px" onclick="B().openPermission(\'appinfo\')">باز کردن اطلاعات برنامه</button></div>')+
+  '<div class="card"><div class="row"><b>این مجوز چه می‌کند؟</b>'+hint()+'</div><div class="hint">فقط نام برنامه‌ای که روی صفحه باز می‌شود خوانده می‌شود تا اگر مسدود بود بسته شود. هیچ متنی از صفحه خوانده، ذخیره یا ارسال نمی‌شود. هر وقت خواستید از تنظیمات دسترسی‌پذیری خاموشش کنید.</div></div>'+
+  '<div class="card"><div class="row"><b>تایمر با صفحهٔ خاموش قطع می‌شود؟</b>'+hint()+'</div><div class="hint">در بعضی گوشی‌ها (Xiaomi، Samsung، Oppo) باید برای StudyTimer محدودیت باتری را بردارید: Xiaomi: برنامه‌ها ← StudyTimer ← Autostart روشن. Samsung: باتری ← محدودیت‌های پس‌زمینه ← هرگز خواب. نام منوها بسته به نسخه فرق می‌کند.</div></div></div>'}
+
+/* ===== دکمهٔ بازگشت ===== */
+window.onBackKey=function(){if(SHEET){closeSheet();return true}if(BPAGE){blkClose();return true}if(RUN)return false;if(TAB!=='today'){go('today');return true}return false};
+
+/* ===== شروع ===== */
+applyTheme();render();restoreRun();schedRem();blkSync();
+if(B()&&B().pinHas&&!pinHas()&&!S.pinAsked&&!RUN){S.pinAsked=true;store('st_v1',S);setTimeout(()=>pinSetSheet(true),500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(RUN)tickRun();updSW()}});
+setInterval(()=>{if(TAB==='today'&&!SHEET&&!RUN&&!document.activeElement.matches('input'))$('main').innerHTML=vToday()},60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تایمر مطالعه</string>
+    <string name="tile_label">شروع مطالعه</string>
+    <string name="acc_desc">فقط برای تشخیص سریع‌تر برنامه‌ای که روی صفحه باز می‌شود و مسدودکردن برنامه‌های انتخاب‌شده در زمان مطالعه. هیچ متنی از صفحه خوانده، ذخیره یا ارسال نمی‌شود.</string>
+</resources>

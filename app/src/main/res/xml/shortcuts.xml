@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_study"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile"
+        android:shortcutShortLabel="@string/tile_label"
+        android:shortcutLongLabel="@string/tile_label">
+        <intent
+            android:action="com.studytimer.app.QUICK"
+            android:targetPackage="com.studytimer.app"
+            android:targetClass="com.studytimer.app.MainActivity" />
+    </shortcut>
+</shortcuts>
