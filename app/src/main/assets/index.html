@@ -117,6 +117,43 @@ label.l{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
 .ms .num{width:44px;padding:6px 2px;font-size:14px}
 .stepper-hint{font-size:12px}
 #run .rex{display:none;margin-top:8px;font-size:14px;background:rgba(255,255,255,.16);border-radius:10px;padding:5px 14px}
+
+.clk{direction:ltr;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px 10px;align-items:stretch}
+.clk .lb{font-size:12px;color:var(--mut);text-align:center;direction:rtl}
+.clk .stack{display:flex;flex-direction:column;gap:8px}
+.clk .cb{width:52px;height:46px;border-radius:10px;border:1.5px solid var(--ibbd);background:var(--ibbg);color:var(--tx);padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.clk .cb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.clk .disp{margin:8px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:2px}
+.clk .disp input{border:0;background:none;width:58px;font-size:36px;font-weight:700;padding:0;text-align:center;color:var(--tx);direction:ltr;border-radius:0}
+.clk .disp span{font-size:32px;font-weight:700}
+.clk.sm .cb{width:46px;height:36px}.clk.sm .stack{gap:6px}.clk.sm .disp input{font-size:26px;width:44px}.clk.sm .disp span{font-size:24px}
+.pre{direction:ltr;unicode-bidi:isolate}
+.vu{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bd);border-radius:10px;background:var(--card);min-height:44px;padding:0 8px}
+.vu input{border:0;background:none;width:60px;font-size:18px;padding:4px 0}
+.vu span{color:var(--mut)}
+.nav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.nav b{flex:1;text-align:center;font-weight:600;font-size:15px;border:1.5px dashed var(--ibbd);border-radius:9px;padding:8px 0;cursor:pointer}
+.nb{width:38px;height:38px;border:1.5px solid var(--ibbd);border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--ibbg);color:var(--tx);font-size:18px;padding:0;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .h{font-size:12px;color:var(--mut);padding:4px 0}
+.cal .d{position:relative;height:42px;border-radius:9px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--card);cursor:pointer}
+.cal .d.fr,.cal .h.fr{color:var(--slow)}
+.cal .d.td{background:var(--chip);font-weight:700}
+.cal .d.r{border:2.5px solid #c0504d}.cal .d.y{border:2.5px solid #d9a521}.cal .d.g{border:2.5px solid #4e8f78}
+.cal .d i{position:absolute;top:1px;left:4px;font-size:10px;font-style:normal;color:var(--mut)}
+.cal .e{height:42px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:12px;color:var(--mut)}
+.leg span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;margin-left:5px;vertical-align:-2px;border:2.5px solid}
+.leg .r::before{border-color:#c0504d}.leg .y::before{border-color:#d9a521}.leg .g::before{border-color:#4e8f78}.leg .t::before{border:0;background:var(--chip);outline:1px solid var(--bd)}
+.near{border:2.5px solid #c0504d;border-radius:12px;padding:9px 12px;background:var(--card)}
+.ex{border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--bd);border-right-width:6px;cursor:pointer}
+.ex.r{border-right-color:#c0504d}.ex.y{border-right-color:#d9a521}.ex.g{border-right-color:#4e8f78}
+.tag.g{background:#4e8f78;color:#fff}.tag.r{background:#c0504d;color:#fff}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mg button{padding:12px 0;border-radius:9px;border:1px solid var(--bd);background:var(--card)}
+.mg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.warn{font-size:12px;color:#b07a00;margin:4px 2px;min-height:0}
+:root[data-theme=dark] .warn{color:#e0b44a}
 </style>
 </head>
 <body>
@@ -171,6 +208,7 @@ for(let i=0;i<7;i++)if(!S.week[i])S.week[i]=[];
 S.cdp=S.cdp.map(normPlan);
 S.blk=Object.assign({on:true,mode:'study',list:[],allow:[],type:'block'},S.blk);
 const bl=()=>S.blk.type==='allow'?S.blk.allow:S.blk.list;
+S.exams=(S.exams||[]).map(e=>Object.assign({h:8,m:0},e));
 function ev(k,a){try{B()&&B().logEvent&&B().logEvent(k,a||'')}catch(e){}}
 function save(){store('st_v1',S);schedRem();blkSync()}
 const COLORS=['#5b8def','#d4803c','#9b6bd1','#d1566b','#4f9d9d','#c9a227'];
@@ -180,6 +218,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.class
  const old=t.value,pos=t.selectionStart==null?old.length:t.selectionStart;const nv=clean(old);
  if(nv!==old){const pre=clean(old.slice(0,pos)).length;t.value=nv;try{t.setSelectionRange(pre,pre)}catch(x){}}});
 function numF(id,v,min,max,step){return '<input class="num" id="'+id+'" type="text" inputmode="decimal" value="'+v+'" data-min="'+min+'" data-max="'+max+'" data-step="'+step+'">'}
+function stepU(id,v,min,max,step,unit){return '<div class="stp"><button type="button" onclick="stp(\''+id+'\',1)">+</button><div class="vu"><input class="num" id="'+id+'" type="text" inputmode="decimal" value="'+v+'" data-min="'+min+'" data-max="'+max+'" data-step="'+step+'"><span>'+unit+'</span></div><button type="button" onclick="stp(\''+id+'\',-1)">−</button></div>'}
 function stepper(id,v,min,max,step){return '<div class="stp"><button type="button" onclick="stp(\''+id+'\',1)">+</button>'+numF(id,v,min,max,step)+'<button type="button" onclick="stp(\''+id+'\',-1)">−</button></div>'}
 function stp(id,d){const e=$(id);if(!e)return;let v=parseFloat(clean(e.value));if(isNaN(v))v=0;const s=+e.dataset.step||1;
  v=Math.round((v+d*s)*100)/100;v=Math.max(+e.dataset.min,Math.min(+e.dataset.max,v));e.value=(e.closest&&e.closest('.clk'))?pad2(v):v;if(document.activeElement)document.activeElement.blur();e.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -199,14 +238,14 @@ function openSheet(html,onOk,okLabel){closeSheet();
  bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});
  if(onOk)$('shok').onclick=()=>{if(onOk()!==false)closeSheet()};
 }
-function closeSheet(){if(SHEET){SHEET.remove();SHEET=null}}
+function closeSheet(){ckStop();if(SHEET){SHEET.remove();SHEET=null}}
 
 /* ===== تم ===== */
 function applyTheme(){let t=S.theme;if(t==='auto')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
  document.documentElement.dataset.theme=t;const c=t==='dark'?'#2b3550':'#3b4a6b';try{B()&&B().setBar&&B().setBar(c,false)}catch(e){}}
 
 /* ===== تب‌ها ===== */
-const IC={save:'<svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>',reset:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',prev:'<svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'},ICO={today:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',week:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',timer:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',stat:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'};
+const IC={save:'<svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>',reset:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',prev:'<svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'},ICO={today:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',week:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',timer:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',stat:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'};
 const TABS=[['today','امروز'],['week','هفته'],['timer','تایمر'],['stat','آمار'],['set','تنظیمات']];
 let TAB='today',SUB='sw',WDAY=wdIdx(new Date());
 function renderTabs(){$('tabs').innerHTML=TABS.map(t=>'<button class="'+(TAB===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ICO[t[0]]+t[1]+'</button>').join('')}
@@ -248,33 +287,76 @@ function goalCard(){const st=studiedToday(),g=S.goal*60,sk=streak();
  return h+'</div>'}
 const nk=x=>String(x||'').replace(/[\s\u200c]/g,'').toLowerCase();
 function daysTo(e){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(e.gy,e.gm-1,e.gd)-t)/864e5)}
-function examFor(sub){const k=nk(sub);if(!k)return null;return S.exams.filter(e=>nk(e.name)===k).map(e=>({e,d:daysTo(e)})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d)[0]||null}
-function examTxt(x){return x.d===0?'امروز امتحان '+x.e.name+' است':fa(x.d)+' روز تا امتحان '+x.e.name}
+const exKey=e=>e.gy+'-'+e.gm+'-'+e.gd;
+const exAt=e=>new Date(e.gy,e.gm-1,e.gd,e.h||0,e.m||0).getTime();
+const byTime=(a,b)=>exAt(a)-exAt(b);
+function fmtTime(h,m){const p=h<12?'صبح':h<19?'بعدازظهر':'شب';return fa((h%12||12)+':'+pad2(m))+' '+p}
+function nearestD(){const L=S.exams.map(daysTo).filter(d=>d>=0);return L.length?Math.min(...L):null}
+function exStat(e,near){const d=daysTo(e);return d<0?'g':(d===near?'r':'y')}
+function examRemain(d){return d<0?fa(-d)+' روز پیش':d===0?'امروز':fa(d)+' روز مانده'}
+function examFor(sub){const k=nk(sub);if(!k)return null;return S.exams.filter(e=>nk(e.name)===k).map(e=>({e,d:daysTo(e)})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d||byTime(a.e,b.e))[0]||null}
+function examTxt(x){const t=fmtTime(x.e.h,x.e.m);return x.d===0?'امروز امتحان '+x.e.name+' است ('+t+')':fa(x.d)+' روز تا امتحان '+x.e.name+' ('+t+')'}
 function examDate(e){return WD[wdIdx(new Date(e.gy,e.gm-1,e.gd))]+' '+fa(e.jd)+' '+MN[e.jm-1]+' '+fa(e.jy)}
-function examCard(){const L=S.exams.map(e=>({e,d:daysTo(e)})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d).slice(0,2);
- return '<div class="card">'+L.map(x=>'<div class="row" style="padding:3px 0"><b>'+(x.d===0?'امروز':fa(x.d)+' روز')+'</b><span>'+(x.d===0?'':'تا امتحان ')+esc(x.e.name)+'</span></div>').join('')+'<button class="btn sec sm" style="margin-top:'+(L.length?8:0)+'px" onclick="examsOpen()">برنامه امتحان</button></div>'}
-function examsOpen(){BPAGE='exams';const e=blkPage();e.style.display='flex';examsDraw()}
+const subjects=()=>[...new Set([].concat(...Object.values(S.week)).map(l=>l.subject).filter(Boolean))];
+const exLine=e=>'<bdi>'+esc(e.name)+'</bdi> · <bdi>'+fmtTime(e.h,e.m)+'</bdi>';
+function nearDay(){const n=nearestD();return n===null?[]:S.exams.filter(e=>daysTo(e)===n).sort(byTime)}
+function examCard(){const near=nearestD();let h='<div class="card">';
+ if(near===null)h+='<div class="mut">امتحان پیش‌رویی ثبت نشده</div>';
+ else h+='<div class="row"><b>'+(near===0?'امروز امتحان دارید':fa(near)+' روز تا نزدیک‌ترین امتحان')+'</b></div><div class="mut" style="margin-top:3px">'+nearDay().map(exLine).join('<br>')+'</div>';
+ return h+'<button class="btn sec sm" style="margin-top:8px" onclick="examsOpen()">برنامه امتحان</button></div>'}
+/* صفحهٔ برنامه امتحان: تقویم شمسی و فهرست */
+let EXV='cal',CALM=null,CALP=false;
+function exMonthLen(y,m){if(m<=6)return 31;if(m<=11)return 30;const g=j2g(y,12,30),j=jal(g[0],g[1],g[2]);return(j[0]===y&&j[1]===12&&j[2]===30)?30:29}
+function examsOpen(){BPAGE='exams';EXV='cal';CALP=false;const j=jOf(new Date());CALM={y:j[0],m:j[1]};const e=blkPage();e.style.display='flex';examsDraw()}
+function exNav(dm,dy){let y=CALM.y+dy,m=CALM.m+dm;while(m>12){m-=12;y++}while(m<1){m+=12;y--}CALM={y:Math.max(1400,Math.min(1500,y)),m};examsDraw()}
+function exYear(d){CALM.y=Math.max(1400,Math.min(1500,CALM.y+d));examsDraw()}
+function exPickM(m){CALM.m=m;CALP=false;examsDraw()}
+function calHtml(){const y=CALM.y,m=CALM.m,near=nearestD(),len=exMonthLen(y,m),g1=j2g(y,m,1),first=wdIdx(new Date(g1[0],g1[1]-1,g1[2])),tj=jOf(new Date());
+ const by={};S.exams.forEach(x=>{if(x.jy===y&&x.jm===m)(by[x.jd]=by[x.jd]||[]).push(x)});
+ let c='<div class="cal">'+WS.map((w,i)=>'<div class="h'+(i===6?' fr':'')+'">'+w+'</div>').join('');
+ for(let i=0;i<first;i++)c+='<div class="e"></div>';
+ for(let d=1;d<=len;d++){const L=by[d]||[],st=L.length?exStat(L[0],near):'',td=(tj[0]===y&&tj[1]===m&&tj[2]===d),fr=((first+d-1)%7===6);
+  c+='<div class="d'+(fr?' fr':'')+(td?' td':'')+(st?' '+st:'')+'" onclick="examDay('+y+','+m+','+d+')">'+fa(d)+(L.length>1?'<i>'+fa(L.length)+'</i>':'')+'</div>'}
+ return c+'</div>'}
+function nearBar(){const L=nearDay();if(!L.length)return '<div class="near" style="border-color:var(--bd)"><span class="mut">امتحان پیش‌رویی ثبت نشده</span></div>';
+ return '<div class="near"><div class="row"><b>نزدیک‌ترین امتحان</b><span class="sp"></span><b style="color:#c0504d">'+examRemain(daysTo(L[0]))+'</b></div><div class="mut" style="margin-top:4px">'+examDate(L[0])+'</div><div style="margin-top:2px">'+L.map(exLine).join('<br>')+'</div></div>'}
+function listHtml(){const near=nearestD(),all=S.exams.slice().sort(byTime),G=[];
+ all.forEach(e=>{const k=exKey(e);let g=G[G.length-1];if(!g||g.k!==k){g={k,e,L:[]};G.push(g)}g.L.push(e)});
+ if(!G.length)return '<div class="empty">امتحانی ثبت نشده. در نمای تقویم روی یک روز بزنید.</div>';
+ return G.map((g,i)=>{const d=daysTo(g.e),st=exStat(g.e,near);
+  return '<div class="ex '+st+'" '+(st==='r'?'id="exnear" ':(near===null&&i===G.length-1?'id="exnear" ':''))+'onclick="examDay('+g.e.jy+','+g.e.jm+','+g.e.jd+')"><div class="row"><b>'+examDate(g.e)+'</b>'+(d<0?'<span class="tag g">برگزارشده</span>':st==='r'?'<span class="tag r">نزدیک‌ترین</span>':'')+'<span class="sp"></span><span class="mut"'+(st==='r'?' style="font-weight:700;color:#c0504d"':'')+'>'+examRemain(d)+'</span></div><div style="margin-top:4px">'+g.L.map(exLine).join('<br>')+'</div></div>'}).join('')}
 function examsDraw(){const e=$('blk');if(!e||BPAGE!=='exams')return;
- const all=S.exams.map(x=>({e:x,d:daysTo(x)})).sort((a,b)=>a.d-b.d),up=all.filter(x=>x.d>=0),past=all.filter(x=>x.d<0);
- const row=x=>'<div class="card"><div class="row"><b>'+esc(x.e.name)+'</b><span class="sp"></span><button class="ib" aria-label="ویرایش" onclick="examSheet('+x.e.id+')">'+IC.edit+'</button></div><div class="mut" style="margin-top:4px">'+examDate(x.e)+'</div><div style="margin-top:4px;font-weight:700;color:'+(x.d<0?'var(--mut)':'var(--pri)')+'">'+(x.d<0?'گذشته':x.d===0?'امروز':fa(x.d)+' روز مانده')+'</div></div>';
- e.innerHTML=bhead('برنامه امتحان')+'<div class="scr"><button class="btn" onclick="examSheet(0)">+ افزودن امتحان</button><div style="height:10px"></div>'+
-  (up.length?up.map(row).join(''):'<div class="empty">امتحانی ثبت نشده. نام درس را همان‌طور که در برنامهٔ هفته نوشته‌اید وارد کنید تا هنگام مطالعهٔ آن درس، فاصله تا امتحانش نشان داده شود.</div>')+
-  (past.length?'<div class="mut" style="margin:10px 2px 6px">گذشته</div>'+past.map(row).join(''):'')+'</div>'}
-function exPrev(){const p=$('ex_p');if(!p)return;const jy=Math.round(rd('ex_y',1405,1400,1500)),jm=Math.round(rd('ex_m',1,1,12)),jd=Math.round(rd('ex_d',1,1,jm<=6?31:30));const g=j2g(jy,jm,jd);
- const e={jy,jm,jd,gy:g[0],gm:g[1],gd:g[2]},d=daysTo(e);p.textContent=examDate(e)+' · '+(d<0?'گذشته':d===0?'امروز':fa(d)+' روز مانده')}
-document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('ex_')&&e.target.id!=='ex_n')exPrev()});
-document.addEventListener('change',e=>{if(e.target.id&&e.target.id.startsWith('ex_')&&e.target.id!=='ex_n')exPrev()});
-function examSheet(id){const ex=id?S.exams.find(x=>x.id===id):null,j=jOf(new Date());
- const subs=[...new Set([].concat(...Object.values(S.week)).map(l=>l.subject))];
- openSheet('<label class="l" style="margin-top:0">نام درس</label><input class="txt" id="ex_n" value="'+esc(ex?ex.name:'')+'" placeholder="مثلاً ریاضی">'+
-  (subs.length?'<div class="row" style="flex-wrap:wrap;margin-top:6px">'+subs.map(x=>'<button type="button" class="btn sec sm" onclick="$(\'ex_n\').value=this.textContent">'+esc(x)+'</button>').join('')+'</div>':'')+
-  '<label class="l">سال</label>'+stepper('ex_y',ex?ex.jy:j[0],1400,1500,1)+'<label class="l">ماه</label>'+stepper('ex_m',ex?ex.jm:j[1],1,12,1)+'<label class="l">روز</label>'+stepper('ex_d',ex?ex.jd:j[2],1,31,1)+
-  '<div class="mut" id="ex_p" style="margin-top:10px;font-weight:700"></div>'+
-  (ex?'<button class="btn dng" style="margin-top:14px" onclick="delExam('+id+')">حذف امتحان</button>':''),()=>{
-  const jy=Math.round(rd('ex_y',j[0],1400,1500)),jm=Math.round(rd('ex_m',1,1,12)),jd=Math.round(rd('ex_d',1,1,jm<=6?31:30));const g=j2g(jy,jm,jd);
-  const o={id:ex?ex.id:uid(),name:$('ex_n').value.trim()||'امتحان',jy,jm,jd,gy:g[0],gm:g[1],gd:g[2]};if(ex)S.exams[S.exams.indexOf(ex)]=o;else S.exams.push(o);save();render();examsDraw()});
- exPrev()}
-function delExam(id){if(!confirm('امتحان حذف شود؟'))return;S.exams=S.exams.filter(x=>x.id!==id);save();closeSheet();render();examsDraw()}
+ const tab=(k,t)=>'<button class="'+(EXV===k?'on':'')+'" onclick="EXV=\''+k+'\';CALP=false;examsDraw()">'+t+'</button>';
+ let body;
+ if(EXV==='list')body=listHtml();
+ else if(CALP)body='<div class="nav"><button class="nb" aria-label="سال قبل" onclick="exYear(-1)">›</button><b style="border-style:solid;cursor:default">'+fa(CALM.y)+'</b><button class="nb" aria-label="سال بعد" onclick="exYear(1)">‹</button></div><div class="mg">'+MN.map((n,i)=>'<button class="'+(i+1===CALM.m?'on':'')+'" onclick="exPickM('+(i+1)+')">'+n+'</button>').join('')+'</div>';
+ else body='<div class="nav"><button class="nb" aria-label="سال قبل" onclick="exNav(0,-1)">»</button><button class="nb" aria-label="ماه قبل" onclick="exNav(-1,0)">›</button><b onclick="CALP=true;examsDraw()">'+MN[CALM.m-1]+' '+fa(CALM.y)+' ▾</b><button class="nb" aria-label="ماه بعد" onclick="exNav(1,0)">‹</button><button class="nb" aria-label="سال بعد" onclick="exNav(0,1)">«</button></div>'+calHtml()+
+  '<div class="leg"><span class="r">نزدیک‌ترین</span><span class="y">بعدی‌ها</span><span class="g">برگزارشده</span><span class="t">امروز</span></div>'+nearBar()+'<div class="mut" style="margin-top:8px">روی هر روز بزنید تا امتحان‌های آن روز ثبت یا ویرایش شود. روی نام ماه بزنید تا ماه و سال را انتخاب کنید.</div>';
+ e.innerHTML=bhead('برنامه امتحان')+'<div class="scr"><div class="seg" style="padding:0 0 8px">'+tab('cal','تقویم')+tab('list','فهرست امتحانات')+'</div>'+body+'</div>';
+ if(EXV==='list')setTimeout(()=>{const t=$('exnear'),sc=e.querySelector('.scr');if(t&&sc)sc.scrollTop=Math.max(0,t.offsetTop-sc.offsetTop-6)},40)}
+/* ثبت امتحان‌های یک روز */
+let EXD=null,EXS=[];
+function exWarn(n,subs){n=(n||'').trim();if(!n||!subs.length)return '';return subs.some(x=>nk(x)===nk(n))?'':'«'+esc(n)+'» در برنامهٔ هفتهٔ شما نیست؛ هنگام مطالعه، فاصله تا امتحانش نشان داده نمی‌شود.'}
+function exdHtml(){const D=EXD,e0={jy:D.jy,jm:D.jm,jd:D.jd,gy:D.g[0],gm:D.g[1],gd:D.g[2]};EXS=subjects();
+ let h='<div class="row"><b>'+examDate(e0)+'</b><span class="sp"></span><span class="mut">'+examRemain(daysTo(e0))+'</span></div><div class="mut" style="margin:10px 0 4px">امتحان‌های این روز</div>';
+ D.rows.forEach((r,i)=>{h+='<div class="card" style="padding:8px;margin-bottom:8px"><div class="row"><input class="txt" id="exn_'+i+'" value="'+esc(r.n)+'" placeholder="نام درس"><button class="ib" aria-label="حذف" onclick="exdDel('+i+')">'+IC.del+'</button></div><div class="warn" id="exw_'+i+'">'+exWarn(r.n,EXS)+'</div><div class="mut" style="margin:6px 0 4px">ساعت امتحان</div>'+clockField(r.h,r.m,'x'+i,true)+'</div>'});
+ h+='<button class="add" onclick="exdAdd()">+ درس دیگر در این روز</button>';
+ h+=EXS.length?'<div class="mut" style="margin:10px 0 2px">درس‌های برنامهٔ هفتهٔ شما:</div><div class="row" style="flex-wrap:wrap">'+EXS.map((x,k)=>'<button type="button" class="btn sec sm" onclick="exdChip('+k+')">'+esc(x)+'</button>').join('')+'</div>':'<div class="mut" style="margin-top:10px">درسی در برنامهٔ هفته نیست؛ نام درس را خودتان بنویسید یا اول در تب «هفته» درس اضافه کنید.</div>';
+ return h}
+function exdSync(){if(!EXD||!$('exn_0'))return;EXD.rows.forEach((r,i)=>{r.n=$('exn_'+i).value;r.h=Math.round(rd('x'+i+'_h',8,0,23));r.m=Math.round(rd('x'+i+'_m',0,0,59))})}
+function exdRe(){$('shc').innerHTML=exdHtml()}
+function exdAdd(){exdSync();EXD.rows.push({n:'',h:8,m:0});exdRe()}
+function exdDel(i){exdSync();EXD.rows.splice(i,1);if(!EXD.rows.length)EXD.rows.push({n:'',h:8,m:0});exdRe()}
+function exdChip(k){exdSync();const n=EXS[k];if(EXD.rows.some(r=>nk(r.n)===nk(n))){toast('این درس همین روز هست');return}
+ const em=EXD.rows.find(r=>!r.n.trim());if(em)em.n=n;else EXD.rows.push({n,h:8,m:0});exdRe()}
+document.addEventListener('input',e=>{const id=e.target.id||'';if(id.startsWith('exn_')){const w=$('exw_'+id.slice(4));if(w)w.innerHTML=exWarn(e.target.value,subjects())}});
+function examDay(y,m,d){const g=j2g(y,m,d);
+ EXD={jy:y,jm:m,jd:d,g,rows:S.exams.filter(x=>x.jy===y&&x.jm===m&&x.jd===d).sort(byTime).map(x=>({n:x.name,h:x.h,m:x.m}))};
+ if(!EXD.rows.length)EXD.rows.push({n:'',h:8,m:0});
+ openSheet(exdHtml(),()=>{exdSync();const rows=EXD.rows.map(r=>({n:r.n.trim(),h:r.h,m:r.m})).filter(r=>r.n);
+  S.exams=S.exams.filter(x=>!(x.jy===y&&x.jm===m&&x.jd===d));
+  rows.forEach(r=>S.exams.push({id:uid(),name:r.n,jy:y,jm:m,jd:d,gy:g[0],gm:g[1],gd:g[2],h:r.h,m:r.m}));
+  save();render();examsDraw()},'✓ ذخیره')}
 function vToday(){
  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),L=sorted(S.week[wdIdx(now)]);
  let cur=null,nxt=null;for(const l of L){const s=toMin(l.start);if(nm>=s&&nm<s+totalMin(l)){cur=l;break}if(s>nm){nxt=l;break}}
@@ -302,21 +384,36 @@ function lessonSheet(day,id){
  const ex=id?S.week[day].find(x=>x.id===id):null;
  const l=ex||{subject:'',color:COLORS[0],start:'16:00',min:50,brk:10,rounds:1};
  const p=l.start.split(':');let col=l.color;
- let h='<label class="l" style="margin-top:0">نام درس</label><input class="txt" id="f_sub" value="'+esc(l.subject)+'" placeholder="مثلاً ریاضی">'+
+ let h='<label class="l" style="margin-top:0">نام درس</label><input class="txt" id="f_sub" value="'+esc(l.subject)+'" placeholder="نام درس">'+
  '<label class="l">رنگ</label><div class="sw-sw" id="f_col">'+COLORS.map(c=>'<button type="button" style="background:'+c+'" class="'+(c===col?'on':'')+'" data-c="'+c+'"></button>').join('')+'</div>'+
  '<label class="l">ساعت شروع</label>'+clockField(+p[0],+p[1])+
  '<label class="l">مدت مطالعه (دقیقه)</label>'+stepper('f_min',l.min,1,300,5)+
  '<label class="l">مدت استراحت (دقیقه)</label>'+stepper('f_brk',l.brk,0,120,1)+
  '<label class="l">تعداد تکرار</label>'+stepper('f_rnd',l.rounds,1,20,1)+
- '<div class="row" style="margin-top:10px"><span class="mut">آماده:</span><button type="button" class="btn sec sm" onclick="$(\'f_min\').value=25;$(\'f_brk\').value=5">۲۵ / ۵</button><button type="button" class="btn sec sm" onclick="$(\'f_min\').value=50;$(\'f_brk\').value=10">۵۰ / ۱۰</button></div>';
+ '<div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="mut">آماده (استراحت / مطالعه):</span><button type="button" class="btn sec sm pre" onclick="$(\'f_min\').value=25;$(\'f_brk\').value=5">۲۵/۵</button><button type="button" class="btn sec sm pre" onclick="$(\'f_min\').value=50;$(\'f_brk\').value=10">۵۰/۱۰</button></div>';
  if(ex)h+='<div class="row" style="margin-top:14px;gap:10px"><button class="btn sec" onclick="copySheet('+day+','+id+')">کپی به روز دیگر</button><button class="btn dng" onclick="delLesson('+day+','+id+')">حذف</button></div>';
  openSheet(h,()=>{
   const o={id:ex?ex.id:uid(),subject:($('f_sub').value.trim()||'درس'),color:col,start:pad2(Math.round(rd('f_h',16,0,23)))+':'+pad2(Math.round(rd('f_m',0,0,59))),min:Math.round(rd('f_min',50,1,300)),brk:Math.round(rd('f_brk',10,0,120)),rounds:Math.round(rd('f_rnd',1,1,20))};
   if(ex)S.week[day][S.week[day].indexOf(ex)]=o;else S.week[day].push(o);save();render()});
  $('f_col').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c)return;col=c;[...$('f_col').children].forEach(b=>b.classList.toggle('on',b.dataset.c===c))});
 }
-function clockField(h,m){const col=(id,v,mx,st)=>'<div class="col"><button type="button" onclick="stp(\''+id+'\',1)">▲</button><input class="num" id="'+id+'" type="text" inputmode="decimal" value="'+pad2(v)+'" data-min="0" data-max="'+mx+'" data-step="'+st+'" onblur="this.value=pad2(Math.round(rd(this.id,0,0,'+mx+')))"><button type="button" onclick="stp(\''+id+'\',-1)">▼</button></div>';
- return '<div style="text-align:center"><div class="clkbox"><div class="clk">'+col('f_h',h,23,1)+'<span class="sep">:</span>'+col('f_m',m,59,5)+'</div></div></div>'}
+function clockField(h,m,p,sm){p=p||'f';
+ const stack=id=>'<div class="stack"><button type="button" class="cb" data-t="'+id+'" data-d="1" aria-label="افزایش">'+IC.up+'</button><button type="button" class="cb" data-t="'+id+'" data-d="-1" aria-label="کاهش">'+IC.down+'</button></div>';
+ return '<div class="clk'+(sm?' sm':'')+'"><div class="lb">ساعت</div><div></div><div class="lb">دقیقه</div>'+stack(p+'_h')+
+  '<div class="disp"><input class="num" id="'+p+'_h" type="text" inputmode="decimal" value="'+pad2(h)+'" onblur="clkNorm(\''+p+'\')"><span>:</span><input class="num" id="'+p+'_m" type="text" inputmode="decimal" value="'+pad2(m)+'" onblur="clkNorm(\''+p+'\')"></div>'+stack(p+'_m')+'</div>'+(sm?'':'<div class="mut" style="text-align:center;margin-top:8px">دقیقه یکی‌یکی تغییر می‌کند و بعد از ۵۹ ساعت یکی بالا می‌رود. دکمه را نگه دارید تا تند شود.</div>')}
+function clkNorm(p){const h=$(p+'_h'),m=$(p+'_m');if(!h||!m)return;h.value=pad2(Math.round(rd(p+'_h',0,0,23)));m.value=pad2(Math.round(rd(p+'_m',0,0,59)))}
+function clkStep(id,d){const p=id.slice(0,-2),hE=$(p+'_h'),mE=$(p+'_m');if(!hE||!mE)return;let H=Math.round(rd(p+'_h',0,0,23)),M=Math.round(rd(p+'_m',0,0,59));
+ if(id.endsWith('_h'))H=(H+d+24)%24;else{M+=d;if(M>59){M=0;H=(H+1)%24}else if(M<0){M=59;H=(H+23)%24}}
+ hE.value=pad2(H);mE.value=pad2(M)}
+let CK=null,CKON=false;
+function ckStop(){CKON=false;clearTimeout(CK)}
+function ckStart(b){const id=b.dataset.t,d=+b.dataset.d;clkStep(id,d);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();let n=0;ckStop();CKON=true;
+ const loop=()=>{if(!CKON)return;clkStep(id,d);n++;CK=setTimeout(loop,n>14?35:n>6?70:120)};CK=setTimeout(loop,420)}
+document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('.cb');if(!b)return;e.preventDefault();ckStart(b)},{passive:false});
+document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('.cb');if(!b)return;e.preventDefault();ckStart(b)});
+['touchend','touchcancel','mouseup'].forEach(t=>document.addEventListener(t,ckStop,true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.cb'))e.preventDefault()});
+window.addEventListener('blur',ckStop);
 function delLesson(day,id){if(S.parent.lockWeek&&pinHas()){askPin('پین والدین برای حذف درس',()=>delLesson2(day,id));return}delLesson2(day,id)}
 function delLesson2(day,id){if(!confirm('این درس حذف شود؟'))return;S.week[day]=S.week[day].filter(x=>x.id!==id);save();closeSheet();render()}
 function copySheet(day,id){const l=S.week[day].find(x=>x.id===id);if(!l)return;
@@ -478,9 +575,9 @@ function planSheet(id){const ex=id?S.cdp.find(x=>x.id===id):null;
   if(!cycles.length){toast('حداقل یک زمان با مدت لازم است');return false}
   const o={id:EDP._id||uid(),name:EDP.name.trim()||'برنامه',cycles};if(ex)S.cdp[S.cdp.indexOf(ex)]=o;else S.cdp.push(o);save();render()})}
 function edHtml(){const P=EDP;
- let h='<label class="l" style="margin-top:0">نام برنامه</label><input class="txt" id="p_n" value="'+esc(P.name)+'" placeholder="مثلاً مرور شبانه">';
+ let h='<label class="l" style="margin-top:0">نام برنامه</label><input class="txt" id="p_n" value="'+esc(P.name)+'" placeholder="نام برنامه">';
  P.cycles.forEach((c,i)=>{
-  h+='<div class="card" style="margin-top:10px"><div class="row"><input class="txt" id="cn_'+i+'" value="'+esc(c.name)+'" placeholder="نام چرخه (مثلاً ریاضی)"><button class="ib" aria-label="حذف چرخه" onclick="edDelCyc('+i+')">'+IC.del+'</button></div>';
+  h+='<div class="card" style="margin-top:10px"><div class="row"><input class="txt" id="cn_'+i+'" value="'+esc(c.name)+'" placeholder="نام چرخه"><button class="ib" aria-label="حذف چرخه" onclick="edDelCyc('+i+')">'+IC.del+'</button></div>';
   c.segs.forEach((sg,j)=>{const m=Math.floor(sg.d/60),sc=sg.d%60;
    h+='<div class="sg '+sg.t+'"><span class="sgt">'+(sg.t==='a'?'فعالیت':'استراحت')+'</span><input class="sgn" id="sn_'+i+'_'+j+'" value="'+esc(sg.n)+'" placeholder="نام"><div class="ms"><input class="num" id="sm_'+i+'_'+j+'" type="text" inputmode="decimal" value="'+m+'"><b>:</b><input class="num" id="ss_'+i+'_'+j+'" type="text" inputmode="decimal" value="'+pad2(sc)+'"></div><button class="ib" aria-label="حذف" onclick="edDelSeg('+i+','+j+')">'+IC.del+'</button></div>'});
   h+='<div class="mut" style="margin-top:2px">مدت: دقیقه : ثانیه</div><div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="edAddSeg('+i+',\'a\')">+ فعالیت</button><button class="btn sec sm" onclick="edAddSeg('+i+',\'r\')">+ استراحت</button></div><label class="l">تکرار این چرخه</label>'+stepper('cr_'+i,c.rep,1,99,1)+'</div>'});
@@ -536,8 +633,8 @@ function vSet(){
  grp('مطالعه')+
  setRow('هدف روزانه','<span class="mut">'+(S.goal?fdur(S.goal*60):'خاموش')+'</span><button class="btn sec sm" onclick="gate(goalSheet,\'پین والدین برای تغییر هدف\')">تغییر</button>')+
  setRow('یادآوری شروع درس',tg(S.rem.on,'togRem()'),'اعلان چند دقیقه قبل از شروع هر درس (برای یک هفتهٔ آینده؛ هفته‌ای یک بار برنامه را باز کنید).')+
- (S.rem.on?'<div class="card"><div class="row"><span>چند دقیقه قبل</span><span class="sp"></span><div style="width:140px">'+stepper('s_rem',S.rem.min,0,60,5)+'</div></div><div id="perm" class="mut" style="margin-top:8px"></div></div>':'')+
- setRow('مهلت آماده‌شدن تایمر معکوس','<div style="width:130px">'+stepper('s_lead',S.lead,0,30,1)+'</div>','چند ثانیه قبل از شروع برنامه‌های تایمر معکوس.')+
+ (S.rem.on?'<div class="card"><b>چند دقیقه قبل از شروع درس</b><div style="margin-top:10px">'+stepU('s_rem',S.rem.min,0,60,5,'دقیقه')+'</div><div id="perm" class="mut" style="margin-top:8px"></div></div>':'')+
+ '<div class="card"><div class="row"><b>مهلت آماده‌شدن تایمر معکوس</b>'+hint()+'</div><div class="hint">چند ثانیه قبل از شروع برنامه‌های تایمر معکوس.</div><div style="margin-top:10px">'+stepU('s_lead',S.lead,0,30,1,'ثانیه')+'</div></div>'+
  grp('ظاهر و صدا')+
  setRow('تم','<select class="txt" style="width:auto" onchange="S.theme=this.value;save();applyTheme()"><option value="auto"'+(S.theme==='auto'?' selected':'')+'>خودکار</option><option value="light"'+(S.theme==='light'?' selected':'')+'>روشن</option><option value="dark"'+(S.theme==='dark'?' selected':'')+'>تیره</option></select>')+
  setRow('لرزش',tg(S.vib,'S.vib=!S.vib;save();render()'))+
@@ -545,7 +642,7 @@ function vSet(){
  '<details class="card"><summary style="font-weight:700">صداها</summary><div style="margin-top:8px">'+sndHtml()+'</div></details>'+
  grp('اطلاعات')+
  '<div class="card"><b>پشتیبان</b><div class="row" style="margin-top:8px"><button class="btn sec" onclick="gExport()">ذخیره در فایل</button><button class="btn sec" onclick="gImport()">بازیابی از فایل</button></div></div>'+
- '<div class="mut" style="text-align:center;padding:10px">StudyTimer · نسخهٔ ۰.۶</div></div>'}
+ '<div class="mut" style="text-align:center;padding:10px">StudyTimer · نسخهٔ ۰.۶.۱</div></div>'}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='s_lead'){S.lead=Math.round(rd('s_lead',5,0,30));save()}if(t.id==='s_rem'){S.rem.min=Math.round(rd('s_rem',5,0,60));save()}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.id==='s_lead'){S.lead=Math.round(rd('s_lead',5,0,30));save()}if(t.id==='s_rem'){S.rem.min=Math.round(rd('s_rem',5,0,60));save()}});
 function togRem(){S.rem.on=!S.rem.on;save();if(S.rem.on&&B()&&B().reqNotif)B().reqNotif();render()}
@@ -560,7 +657,7 @@ function schedRem(){if(!B()||!B().schedSet)return;
   B().schedSet(JSON.stringify(L))}catch(e){}}
 function doExport(){const j=JSON.stringify({app:'studytimer',v:1,data:S});if(B()&&B().exportData)B().exportData('studytimer-backup.json',j);else toast('فقط در برنامهٔ اندروید')}
 window.onExportDone=ok=>toast(ok?'پشتیبان ذخیره شد':'ذخیره نشد');
-window.onImportData=function(t){try{const o=JSON.parse(t);if(!o||o.app!=='studytimer'||!o.data)throw 0;if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;S=Object.assign({},DEF,o.data);for(let i=0;i<7;i++)if(!S.week[i])S.week[i]=[];S.cdp=(S.cdp||[]).map(normPlan);for(const k in S.snd)if(S.snd[k]&&S.snd[k].t==='file')S.snd[k]={t:'def'};save();applyTheme();render();toast('بازیابی شد')}catch(e){alert('فایل پشتیبان معتبر نیست')}};
+window.onImportData=function(t){try{const o=JSON.parse(t);if(!o||o.app!=='studytimer'||!o.data)throw 0;if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;S=Object.assign({},DEF,o.data);for(let i=0;i<7;i++)if(!S.week[i])S.week[i]=[];S.cdp=(S.cdp||[]).map(normPlan);S.exams=(S.exams||[]).map(e=>Object.assign({h:8,m:0},e));for(const k in S.snd)if(S.snd[k]&&S.snd[k].t==='file')S.snd[k]={t:'def'};save();applyTheme();render();toast('بازیابی شد')}catch(e){alert('فایل پشتیبان معتبر نیست')}};
 
 /* ===== پین والدین (فاز ۳) ===== */
 const pinHas=()=>{try{return !!(B()&&B().pinHas&&B().pinHas())}catch(e){return false}};
@@ -675,7 +772,7 @@ function permDraw(auto){const e=$('blk');if(!e||BPAGE!=='perm')return;
   '<div class="card"><div class="row"><b>تایمر با صفحهٔ خاموش قطع می‌شود؟</b>'+hint()+'</div><div class="hint">در بعضی گوشی‌ها (Xiaomi، Samsung، Oppo) باید برای StudyTimer محدودیت باتری را بردارید: Xiaomi: برنامه‌ها ← StudyTimer ← Autostart روشن. Samsung: باتری ← محدودیت‌های پس‌زمینه ← هرگز خواب. نام منوها بسته به نسخه فرق می‌کند.</div></div></div>'}
 
 /* ===== دکمهٔ بازگشت ===== */
-window.onBackKey=function(){if(SHEET){closeSheet();return true}if(BPAGE){blkClose();return true}if(RUN)return false;if(TAB!=='today'){go('today');return true}return false};
+window.onBackKey=function(){if(SHEET){closeSheet();return true}if(BPAGE==='exams'&&CALP){CALP=false;examsDraw();return true}if(BPAGE){blkClose();return true}if(RUN)return false;if(TAB!=='today'){go('today');return true}return false};
 
 /* ===== شروع ===== */
 applyTheme();render();restoreRun();schedRem();blkSync();
